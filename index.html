@@ -5,133 +5,168 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AMS Monthly Defect Report Builder</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
 :root{
-  --navy:#0B1B33; --navy2:#13294B; --ink:#0F172A; --muted:#64748B; --line:#E2E8F0;
-  --bg:#F4F6FA; --card:#FFFFFF; --accent:#4F46E5; --teal:#0EA5A4; --amber:#F59E0B;
-  --rose:#E11D48; --green:#16A34A; --radius:14px;
+  --navy:#5B5BD6; --ink:#23253A; --muted:#8A8FA8; --line:#ECEEF5;
+  --bg:#F1F2FA; --card:#FFFFFF; --accent:#5B5BD6; --accent-soft:#EEEEFC; --orange:#F0915A; --orange-soft:#FDF0E8;
+  --teal:#2BB3A3; --amber:#F0A93B; --rose:#E5484D; --green:#2FA36B; --radius:18px;
 }
 *{box-sizing:border-box}
-body{margin:0;font-family:"IBM Plex Sans Thai",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5}
+body{margin:0;font-family:"Plus Jakarta Sans","IBM Plex Sans Thai Looped",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.55}
 .mono{font-family:"IBM Plex Mono",monospace}
-header.hero{background:radial-gradient(1200px 400px at 85% -20%,#4F46E555,transparent),linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:28px 32px 70px}
-.hero .brand{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:.08em;font-size:12px;opacity:.85;text-transform:uppercase}
-.hero .dot{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--accent))}
-.hero h1{margin:10px 0 4px;font-size:28px;font-weight:700}
-.hero p{margin:0;opacity:.75}
-.stepper{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
-.step{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:#ffffff14;font-size:12px;border:1px solid #ffffff22}
-.step b{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#ffffff22;font-size:11px}
-.step.done{background:#0EA5A433;border-color:#0EA5A4}
-.step.done b{background:var(--teal)}
-main{max-width:1240px;margin:-48px auto 40px;padding:0 20px;display:flex;flex-direction:column;gap:18px}
-.card{background:var(--card);border-radius:var(--radius);box-shadow:0 1px 2px #0f172a0d,0 8px 24px #0f172a0a;padding:20px 22px;border:1px solid #eef1f6}
-.card h2{margin:0 0 4px;font-size:17px;display:flex;align-items:center;gap:8px}
-.card h2 .num{width:24px;height:24px;border-radius:7px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:12px}
-.sub{color:var(--muted);margin:0 0 14px;font-size:13px}
-.drop{border:2px dashed #CBD5E1;border-radius:12px;padding:30px;text-align:center;cursor:pointer;transition:.2s;background:#FAFBFF}
-.drop.over{border-color:var(--accent);background:#EEF2FF}
-.drop .big{font-size:16px;font-weight:600}
+.app{display:grid;grid-template-columns:236px 1fr;min-height:100vh;background:linear-gradient(to right,#fff 236px,transparent 236px)}
+aside.side{background:#fff;padding:26px 18px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:26px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
+.logo .mk{width:34px;height:34px;border-radius:10px;background:var(--accent);display:grid;place-items:center;color:#fff}
+.logo small{display:block;font-weight:500;font-size:11px;color:var(--muted)}
+.nav-t{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin:0 10px 8px}
+.stepper{display:flex;flex-direction:column;gap:4px}
+.step{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;color:var(--muted);font-weight:500;font-size:13px;cursor:pointer}
+.step:hover{background:#F6F7FC}
+.step b{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:#F1F2F8;font-size:11px;color:var(--muted)}
+.step.done{color:var(--ink)}
+.step.done b{background:var(--accent);color:#fff}
+.side .foot{margin-top:auto;background:var(--accent-soft);border-radius:14px;padding:14px;font-size:12px;color:#4A4BA8}
+.side .foot b{display:block;font-size:13px;margin-bottom:2px;color:var(--ink)}
+.wrap{padding:26px 30px 40px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.top h1{margin:0;font-size:22px;font-weight:700}
+.top p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:8px 14px;font-size:12px;color:var(--muted);font-weight:500}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--green)}
+main{display:flex;flex-direction:column;gap:20px}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:0 1px 2px rgba(35,37,58,.03),0 6px 20px rgba(35,37,58,.04);padding:22px 24px}
+.card h2{margin:0 0 2px;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
+.sub{color:var(--muted);margin:0 0 16px;font-size:13px}
+.drop{border:1.5px dashed #D5D8E8;border-radius:16px;padding:34px 20px;text-align:center;cursor:pointer;transition:.2s;background:#FAFAFE}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.drop .big{font-size:15px;font-weight:600;margin-top:10px}
+.drop .ico{width:46px;height:46px;border-radius:14px;display:inline-grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.drop.alt .ico{background:var(--orange-soft);color:var(--orange)}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-.btn{border:0;border-radius:10px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer;background:var(--navy);color:#fff}
-.btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
-.btn.accent{background:linear-gradient(135deg,var(--accent),#7C3AED)}
-.btn:disabled{opacity:.4;cursor:not-allowed}
-input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:9px;padding:7px 10px;background:#fff;color:var(--ink)}
+.btn{border:0;border-radius:11px;padding:10px 18px;font:inherit;font-weight:600;font-size:13px;cursor:pointer;background:var(--accent);color:#fff;transition:.15s}
+.btn:hover{filter:brightness(1.06)}
+.btn.ghost{background:#F3F4FA;color:var(--ink)}
+.btn.ghost:hover{background:#E9EBF5;filter:none}
+.btn.accent{background:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:8px 11px;background:#FAFAFD;color:var(--ink);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);background:#fff}
 textarea{width:100%;min-height:140px;font-family:"IBM Plex Mono",monospace;font-size:12px}
-label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:500}
-.grid-map{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted);font-weight:500}
+.grid-map{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
 .req{color:var(--rose)}
 .hidden{display:none!important}
-.checks{display:flex;flex-direction:column;gap:6px;margin-top:10px}
-.chk{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;padding:9px 12px;border-radius:10px;background:#F8FAFC;border:1px solid var(--line)}
-.chk .ic{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700}
-.pass .ic{background:var(--green)} .warn .ic{background:var(--amber)} .fail .ic{background:var(--rose)} .pend .ic{background:#94A3B8}
+.checks{display:flex;flex-direction:column;margin-top:14px}
+.chk{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line)}
+.chk:last-child{border-bottom:0}
+.chk .ic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-size:13px;font-weight:700}
+.pass .ic{background:#E7F6EE;color:var(--green)} .warn .ic{background:#FDF3E2;color:#C7811A} .fail .ic{background:#FDECEC;color:var(--rose)} .pend .ic{background:#F1F2F8;color:var(--muted)}
 .chk .d{font-size:12px;color:var(--muted)}
-.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600}
-.badge.ok{background:#DCFCE7;color:#166534} .badge.bad{background:#FFE4E6;color:#9F1239} .badge.mid{background:#FEF3C7;color:#92400E}
-.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
-.kpi{border-radius:12px;padding:14px 16px;background:linear-gradient(180deg,#fff,#F8FAFF);border:1px solid var(--line);position:relative;overflow:hidden}
-.kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,var(--accent))}
-.kpi .l{font-size:12px;color:var(--muted);font-weight:500}
-.kpi .v{font-size:26px;font-weight:700;margin-top:2px}
-.kpi .s{font-size:11px;color:var(--muted)}
-.charts{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;margin-top:14px}
-.ch{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff}
-.ch h3{margin:0 0 8px;font-size:13px;font-weight:600}
-.ch .box{position:relative;height:230px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:8px;font-size:11px;font-weight:600}
+.badge.ok{background:#E7F6EE;color:#1E7A4E} .badge.bad{background:#FDECEC;color:#B4262B} .badge.mid{background:#FDF3E2;color:#9A620F}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.kpi:first-child{grid-row:span 2;display:flex;flex-direction:column}
+.kpi:first-child .v{font-size:38px;margin-top:10px}
+.kpi:first-child svg.sp{height:auto;flex:1;min-height:90px;margin:14px 0}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:first-child{grid-row:auto}}
+.kpi{border-radius:16px;padding:16px 18px;background:#F8F8FD;position:relative}
+.kpi .kh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.kpi .ki{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#fff;color:var(--c,var(--accent))}
+.kpi .l{font-size:12px;color:var(--muted);font-weight:500;margin-top:2px}
+.kpi .v{font-size:26px;font-weight:700;letter-spacing:-.01em;line-height:1.2}
+.kpi .s{font-size:11px;color:var(--muted);margin-top:2px}
+.kpi svg.sp{display:block;width:100%;height:38px;margin:4px 0 6px}
+.kpi .bar{height:6px;border-radius:6px;background:#E6E7F2;margin:8px 0 6px;overflow:hidden}
+.kpi .bar span{display:block;height:100%;border-radius:6px;background:var(--c,var(--accent))}
+.charts{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;margin-top:16px}
+.ch{border-radius:16px;padding:16px 18px;background:#fff;border:1px solid var(--line)}
+.ch h3{margin:0 0 12px;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ch h3 .sub{margin:0;font-weight:400;font-size:11px}
+.ch .box{position:relative;height:240px}
 .c8{grid-column:span 8}.c4{grid-column:span 4}.c6{grid-column:span 6}.c12{grid-column:span 12}
-@media(max-width:900px){.c8,.c4,.c6{grid-column:span 12}}
+@media(max-width:1000px){.c8,.c4,.c6{grid-column:span 12}}
+@media(max-width:860px){.app{grid-template-columns:1fr;background:none}aside.side{position:static;height:auto;padding:16px}.stepper{flex-direction:row;flex-wrap:wrap}.side .foot{display:none}.wrap{padding:18px 14px}}
 table{width:100%;border-collapse:collapse;font-size:13px}
-th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:8px;border-bottom:1px solid var(--line)}
-td{padding:8px;border-bottom:1px solid #F1F5F9;vertical-align:top}
-.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:#EEF2FF;color:#3730A3}
-.ins{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
-.insc{border-radius:12px;padding:14px;border:1px solid var(--line);background:#fff;border-top:4px solid var(--c,var(--accent))}
-.insc .t{font-weight:600;margin-bottom:4px}
-.insc .d{font-size:13px;color:#334155}
-.sev{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
+th{text-align:left;font-size:12px;font-weight:600;color:var(--muted);padding:10px;background:#F7F8FC}
+th:first-child{border-radius:10px 0 0 10px}th:last-child{border-radius:0 10px 10px 0}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.pill{display:inline-block;padding:3px 9px;border-radius:7px;font-size:11px;font-weight:600;background:var(--accent-soft);color:#4A4BA8}
+.ins{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.insc{border-radius:14px;padding:16px;background:#F8F8FD}
+.insc .t{font-weight:600;margin:8px 0 4px}
+.insc .d{font-size:13px;color:#555a74}
+.sev{display:inline-block;font-size:11px;font-weight:600;padding:3px 9px;border-radius:7px;color:var(--c);background:color-mix(in srgb,var(--c) 13%,#fff)}
+.sec-t{margin:26px 0 12px;font-size:15px;font-weight:700}
 .draft{position:relative}
-.draft:after{content:"DRAFT – NOT CERTIFIED";position:absolute;top:10px;right:16px;font-weight:700;color:var(--rose);border:2px solid var(--rose);padding:2px 10px;border-radius:6px;font-size:12px;transform:rotate(3deg);background:#fff}
-mark.unv{background:#FEF3C7;border-bottom:2px solid var(--amber);padding:0 2px}
-mark.ver{background:#DCFCE7;padding:0 2px}
-.exec{font-size:15px;line-height:1.7;background:linear-gradient(135deg,#EEF2FF,#F0FDFA);border-radius:12px;padding:16px 18px;border:1px solid #E0E7FF}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;opacity:0;transition:.3s;pointer-events:none;z-index:9}
+.draft:after{content:"DRAFT – NOT CERTIFIED";position:absolute;top:20px;right:24px;font-weight:700;color:var(--rose);background:#FDECEC;padding:5px 12px;border-radius:8px;font-size:11px;letter-spacing:.04em}
+mark.unv{background:#FDF3E2;border-bottom:2px solid var(--amber);padding:0 2px}
+mark.ver{background:#E7F6EE;padding:0 2px}
+.exec{font-size:15px;line-height:1.75;background:var(--accent-soft);border-radius:14px;padding:18px 20px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:12px;font-size:13px;opacity:0;transition:.3s;pointer-events:none;z-index:9}
 .toast.show{opacity:1}
-.sign{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
-.note{font-size:12px;color:var(--muted);background:#F8FAFC;border-left:3px solid var(--accent);padding:8px 12px;border-radius:6px}
-@media print{
-  body{background:#fff}
-  header.hero{padding:16px 20px 20px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .stepper,.noprint{display:none!important}
-  main{margin:0;max-width:none}
-  .card{box-shadow:none;break-inside:avoid;border:1px solid #ddd}
-  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-}
-.drops{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}
+.sign{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.note{font-size:12px;color:#555a74;background:#F7F8FC;padding:12px 14px;border-radius:12px}
+.drops{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
 @media(max-width:700px){.drops{grid-template-columns:1fr}}
 .drop{position:relative}
-.drop.alt{background:#F8FAFC;border-color:#E2E8F0}
-.drop.loaded{border-style:solid;border-color:var(--teal);background:#F0FDFA}
-.drop .tag{position:absolute;top:10px;left:12px;font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
-.drop .fname{margin-top:8px;font-size:12px;font-weight:600;color:#0F766E}
-.kpi .dl{display:inline-block;margin-top:6px;font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px}
-.dl.good{background:#DCFCE7;color:#166534}.dl.bad{background:#FFE4E6;color:#9F1239}.dl.flat{background:#F1F5F9;color:#475569}
+.drop.loaded{border-style:solid;border-color:#9FD9BE;background:#F3FBF7}
+.drop .tag{position:absolute;top:12px;left:14px;font-size:10px;font-weight:600;padding:3px 8px;border-radius:6px;background:#fff;color:var(--muted)}
+.drop .fname{margin-top:10px;font-size:12px;font-weight:600;color:#1E7A4E}
+.kpi .dl{display:inline-block;margin-top:8px;font-size:11px;font-weight:600;padding:3px 8px;border-radius:7px}
+.dl.good{background:#E7F6EE;color:#1E7A4E}.dl.bad{background:#FDECEC;color:#B4262B}.dl.flat{background:#EEF0F6;color:#5F647D}
+.ask-q{background:var(--accent);color:#fff;padding:9px 14px;border-radius:14px 14px 4px 14px;max-width:80%;margin-left:auto;width:fit-content}
+@media print{
+  body{background:#fff}
+  aside.side,.noprint{display:none!important}
+  .app{display:block}.wrap{padding:0}
+  .card{box-shadow:none;break-inside:avoid;border:1px solid #e6e6ee}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 </style>
 </head>
 <body>
-<header class="hero">
-  <div class="brand"><span class="dot"></span>· AMS</div>
-  <h1>AMS Monthly Defect Report</h1>
-  <p id="heroSub">Upload the monthly Archer export → validate → auto-build the report → AI insight</p>
-  <div class="stepper">
-    <div class="step" id="st1"><b>1</b>Upload</div>
-    <div class="step" id="st2"><b>2</b>Map &amp; Validate</div>
-    <div class="step" id="st3"><b>3</b>Dashboard</div>
-    <div class="step" id="st4"><b>4</b>AI Insight</div>
-    <div class="step" id="st5"><b>5</b>Sign-off &amp; Export</div>
+<div class="app">
+<aside class="side">
+  <div class="logo"><span class="mk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 19V10M10 19V5M16 19v-7M22 19H2"/></svg></span><div>AMS Report<small>Digital Controls</small></div></div>
+  <div>
+    <div class="nav-t">Workflow</div>
+    <div class="stepper">
+      <div class="step" id="st1" data-go="secUpload"><b>1</b>Upload</div>
+      <div class="step" id="st2" data-go="secMap"><b>2</b>Map &amp; validate</div>
+      <div class="step" id="st3" data-go="secDash"><b>3</b>Dashboard</div>
+      <div class="step" id="st4" data-go="secAI"><b>4</b>AI insight</div>
+      <div class="step" id="st5" data-go="secSign"><b>5</b>Sign-off &amp; export</div>
+    </div>
   </div>
-</header>
+  <div class="foot"><b>Data stays local</b>ไฟล์ถูกอ่านใน browser เท่านั้น AI ได้แค่ตัวเลขสรุป</div>
+</aside>
+<div class="wrap">
+<div class="top">
+  <div><h1>AMS Monthly Defect Report</h1><p id="heroSub">Upload the monthly Archer export → validate → auto-build the report → AI insight</p></div>
+  <span class="chip"><i></i>Archer export · monthly</span>
+</div>
+
 
 <main>
 <!-- 1. UPLOAD -->
 <section class="card noprint" id="secUpload">
-  <h2><span class="num">1</span>Upload Archer export</h2>
+  <h2>Upload Archer export</h2>
   <p class="sub">ลากไฟล์ .xlsx / .csv มาวาง ไฟล์ถูกอ่านใน browser เท่านั้น ไม่ถูกส่งออกไปไหน · ใส่ไฟล์เดือนก่อนด้วยเพื่อดู Month-over-Month</p>
   <div class="drops">
     <div class="drop" id="dropCur">
-      <div class="tag">REQUIRED</div>
-      <div class="big">📂 เดือนที่จะทำ report</div>
+      <div class="tag">Required</div>
+      <span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/></svg></span><div class="big">เดือนที่จะทำ report</div>
       <div class="sub" style="margin:6px 0 0">Drag &amp; drop หรือคลิก · .xlsx .xls .csv</div>
       <div class="fname" id="infoCur"></div>
       <input type="file" id="fileCur" accept=".xlsx,.xls,.csv" class="hidden">
     </div>
     <div class="drop alt" id="dropPrev">
-      <div class="tag">OPTIONAL · MoM</div>
-      <div class="big">🗂️ เดือนก่อนหน้า</div>
+      <div class="tag">Optional · MoM</div>
+      <span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/></svg></span><div class="big">เดือนก่อนหน้า</div>
       <div class="sub" style="margin:6px 0 0">ใช้เทียบ trend และ recurring ข้ามเดือน</div>
       <div class="fname" id="infoPrev"></div>
       <input type="file" id="filePrev" accept=".xlsx,.xls,.csv" class="hidden">
@@ -145,7 +180,7 @@ mark.ver{background:#DCFCE7;padding:0 2px}
 
 <!-- 2. MAP & VALIDATE -->
 <section class="card noprint hidden" id="secMap">
-  <h2><span class="num">2</span>Column mapping &amp; control points</h2>
+  <h2>Column mapping &amp; control points</h2>
   <p class="sub">ระบบเดาชื่อ column ให้อัตโนมัติ แก้ได้ถ้าไม่ตรง (<span class="req">*</span> = จำเป็น) · ไฟล์เดือนก่อนใช้ mapping เดียวกัน</p>
   <div class="grid-map" id="mapGrid"></div>
   <div class="row" style="margin-top:16px;align-items:flex-start">
@@ -174,7 +209,7 @@ mark.ver{background:#DCFCE7;padding:0 2px}
 <section class="card hidden" id="secDash">
   <div class="row" style="justify-content:space-between">
     <div>
-      <h2><span class="num">3</span><span id="dashTitle">Executive dashboard</span></h2>
+      <h2><span id="dashTitle">Executive dashboard</span></h2>
       <p class="sub" id="dashSub"></p>
     </div>
     <div id="certBadge"></div>
@@ -189,13 +224,13 @@ mark.ver{background:#DCFCE7;padding:0 2px}
     <div class="ch c6"><h3>Open backlog aging (days)</h3><div class="box"><canvas id="cAge"></canvas></div></div>
     <div class="ch c12"><h3>Recurring defects <span class="pill" id="recPill"></span></h3><div id="recTable" style="overflow-x:auto"></div><div id="recGone" class="sub" style="margin:8px 0 0"></div></div>
   </div>
-  <h3 style="margin:22px 0 10px;font-size:15px">⚡ Auto insights (rule-based, คำนวณจากข้อมูลจริง)</h3>
+  <h3 class="sec-t">Auto insights <span class="sub" style="font-weight:400;font-size:12px">rule-based · คำนวณจากข้อมูลจริง</span></h3>
   <div class="ins" id="autoIns"></div>
 </section>
 
 <!-- 4. AI -->
 <section class="card hidden" id="secAI">
-  <h2><span class="num">4</span>AI insight</h2>
+  <h2>AI insight</h2>
   <div class="noprint">
     <p class="sub">AI วิเคราะห์จาก<b>ตัวเลขสรุปที่ผ่าน validation แล้ว</b> (ไม่ส่งข้อมูลรายแถว ไม่ส่งชื่อคน) และระบบจะ<b>ตรวจตัวเลขทุกตัว</b>ที่ AI เขียนเทียบกับข้อมูลจริง</p>
     <div class="row">
@@ -203,7 +238,7 @@ mark.ver{background:#DCFCE7;padding:0 2px}
       <label class="f" style="flex-direction:row;align-items:center;gap:6px;color:var(--ink)"><input type="checkbox" id="mask" checked> Mask ชื่อ company</label>
       <label class="f" style="flex-direction:row;align-items:center;gap:6px;color:var(--ink)"><input type="checkbox" id="inclDesc"> ส่ง sample description ของ recurring</label>
       <label class="f">Passcode (ถ้าตั้งไว้) <input type="password" id="passcode" style="width:130px"></label>
-      <button class="btn accent" id="btnGen">✨ Generate AI insight</button>
+      <button class="btn accent" id="btnGen">Generate AI insight</button>
       <span id="genStatus" class="sub" style="margin:0"></span>
     </div>
     <details id="manualBox" style="margin-top:12px"><summary class="sub" style="cursor:pointer">Manual mode: ใช้ Copilot (copy prompt → วางคำตอบกลับ)</summary>
@@ -216,7 +251,7 @@ mark.ver{background:#DCFCE7;padding:0 2px}
   </div>
   <div id="aiOut" style="margin-top:14px"></div>
   <div class="noprint" id="askBox" style="margin-top:18px;border-top:1px solid var(--line);padding-top:14px">
-    <h3 style="margin:0 0 8px;font-size:15px">💬 ถาม AI เกี่ยวกับข้อมูลเดือนนี้</h3>
+    <h3 style="margin:0 0 10px;font-size:15px">ถาม AI เกี่ยวกับข้อมูลเดือนนี้</h3>
     <div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:8px" id="askChips"></div>
     <div class="row"><input id="askQ" placeholder="เช่น company ไหนน่าเป็นห่วงที่สุด และควรทำอะไรก่อน?" style="flex:1;min-width:240px"><button class="btn" id="btnAsk">ถาม</button></div>
     <div id="askLog" style="display:flex;flex-direction:column;gap:10px;margin-top:12px"></div>
@@ -225,7 +260,7 @@ mark.ver{background:#DCFCE7;padding:0 2px}
 
 <!-- 5. SIGN-OFF -->
 <section class="card hidden" id="secSign">
-  <h2><span class="num">5</span>Sign-off &amp; export</h2>
+  <h2>Sign-off &amp; export</h2>
   <p class="sub">Control evidence: source file, row count, validation result และผู้ review</p>
   <div id="evidence" class="note" style="margin-bottom:12px"></div>
   <div class="sign">
@@ -239,6 +274,8 @@ mark.ver{background:#DCFCE7;padding:0 2px}
   </div>
 </section>
 </main>
+</div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -259,7 +296,20 @@ const FIELDS=[
  {key:'raisedBy',label:'Raised by (ไม่ส่งให้ AI)',syn:['defect raised by','raised by','reported by','requester']}
 ];
 const LEVELS=['Sev1','Sev2','Sev3 High','Sev3 Medium','Sev4'];
-const SCOL={'Sev1':'#E11D48','Sev2':'#F59E0B','Sev3 High':'#4F46E5','Sev3 Medium':'#A5B4FC','Sev4':'#0EA5A4','Unknown':'#CBD5E1'};
+const SCOL={'Sev1':'#E5484D','Sev2':'#F0915A','Sev3 High':'#5B5BD6','Sev3 Medium':'#A9AAF2','Sev4':'#2BB3A3','Unknown':'#D5D8E8'};
+const IC={
+ total:'<path d="M4 19V10M10 19V5M16 19v-7M22 19H2"/>',
+ alert:'<path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
+ check:'<path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4 12 14l-3-3"/>',
+ bolt:'<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ repeat:'<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
+ hour:'<path d="M6 2h12M6 22h12M7 2v4l5 6 5-6V2M7 22v-4l5-6 5 6v4"/>'};
+const icon=k=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
+function spark(vals,col){const v=vals.map(x=>+x||0),mx=Math.max(1,...v),n=v.length;if(n<2)return'';const P=v.map((y,i)=>[i*(200/(n-1)),34-y/mx*30]);
+  let d=`M${P[0][0]},${P[0][1]}`;for(let i=1;i<n;i++){const [x0,y0]=P[i-1],[x1,y1]=P[i],cx=(x0+x1)/2;d+=` C${cx},${y0} ${cx},${y1} ${x1},${y1}`}
+  const id='g'+Math.random().toString(36).slice(2,7);
+  return `<svg class="sp" viewBox="0 0 200 38" preserveAspectRatio="none"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".22"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><path d="${d} L200,38 L0,38Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}
 const S={cur:null,prev:null,map:{},rows:[],prevRows:[],checks:[],exceptions:[],prevChecks:null,m:null,mp:null,charts:{},alias:{},summary:null,types:{}};
 const $=id=>document.getElementById(id);
 
@@ -295,6 +345,7 @@ const dayDiff=(a,b)=>Math.round((new Date(a.getFullYear(),a.getMonth(),a.getDate
 const typeCode=v=>{const s=String(v??'').trim();return /^\d+$/.test(s)?s.padStart(2,'0'):s};
 const typeName=c=>c&&S.types[c]?`${c} · ${S.types[c]}`:(c||'(blank)');
 const monLabel=ym=>ym?new Date(ym+'-01T00:00:00').toLocaleString('en-US',{month:'short',year:'numeric'}):'';
+document.querySelectorAll('.step').forEach(s=>s.onclick=()=>{const t=$(s.dataset.go);if(t&&!t.classList.contains('hidden'))t.scrollIntoView({behavior:'smooth'})});
 function setStep(n){for(let i=1;i<=5;i++)$('st'+i).classList.toggle('done',i<=n)}
 function modeMonth(raw,col){const c={};raw.forEach(r=>{const d=toDate(r[col]);if(d){const k=ymd(d).slice(0,7);c[k]=(c[k]||0)+1}});const b=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];return b?b[0]:''}
 
@@ -325,7 +376,7 @@ function assignTwo(arr){
   arr.sort((a,b)=>guess(a)<guess(b)?-1:1);setFile('prev',arr[0]);setFile('cur',arr[1]);
 }
 function setFile(slot,o){
-  S[slot]=o;const info=`✅ ${o.fileName} · ${o.raw.length} rows`;
+  S[slot]=o;const info=`${o.fileName} · ${o.raw.length} rows`;
   $(slot==='cur'?'infoCur':'infoPrev').textContent=info;$(slot==='cur'?'dropCur':'dropPrev').classList.add('loaded');
   if(slot==='cur'){
     const sel=$('sheetSel');sel.innerHTML=o.wb.SheetNames.map(n=>`<option ${n===o.sheet?'selected':''}>${esc(n)}</option>`).join('');
@@ -448,7 +499,7 @@ function run(){
   S.mp=null;S.prevChecks=null;$('prevVal').classList.add('hidden');
   if(S.prev){
     const missP=Object.values(S.map).filter(h=>h&&!S.prev.headers.includes(h));
-    if(missP.length){$('prevVal').classList.remove('hidden');$('prevVal').innerHTML=`⚠️ ไฟล์เดือนก่อนไม่มี column: ${esc(missP.join(', '))} — ข้าม MoM`}
+    if(missP.length){$('prevVal').classList.remove('hidden');$('prevVal').innerHTML=`ไฟล์เดือนก่อนไม่มี column: ${esc(missP.join(', '))} — ข้าม MoM`}
     else{S.prevRows=normRows(S.prev.raw);const pm=modeMonth(S.prev.raw,S.map.opened);const [py,pmo]=pm.split('-').map(Number);
       const pv=validate(S.prevRows,py,pmo,undefined);S.prevChecks=pv.C;
       const f=pv.C.filter(c=>c.st==='fail').length,w=pv.C.filter(c=>c.st==='warn').length;
@@ -527,46 +578,52 @@ function renderDash(){
   $('dashTitle').textContent='Executive dashboard · '+mon;$('heroSub').textContent=`Reporting period: ${mon} · Source: ${S.cur.fileName}${S.mp?` · compared with ${monLabel(S.mp.period)}`:''}`;
   $('dashSub').textContent=`Generated ${new Date().toLocaleString('en-GB')} · ${fmt(m.total)} defects`;
   $('secDash').classList.toggle('draft',!!fails);$('certBadge').innerHTML=fails?'':'<span class="badge ok">✓ Data validated</span>';
+  const slaC=v=>v!=null&&v<95?'#F0A93B':'#2FA36B',barH=v=>v==null?'':`<div class="bar"><span style="width:${Math.max(0,Math.min(100,v))}%"></span></div>`;
   const K=[
-    ['Total defects',fmt(m.total),`${fmt(m.closed)} closed · ${fmt(m.open)} open · ${fmt(m.rejected)} rejected`,'#4F46E5',delta(m.total,p.total,false)],
-    ['Sev1 + Sev2',fmt(m.sev12),`Sev1 = ${fmt(m.sev1)} · ${fmt(m.total?100*m.sev12/m.total:0,1)}% of volume`,'#E11D48',delta(m.sev12,p.sev12,false)],
-    ['Resolution SLA met',m.resSlaMetPct==null?'–':m.resSlaMetPct+'%',m.resSlaEvaluated?`${fmt(m.resSlaBreaches)} beyond SLA of ${fmt(m.resSlaEvaluated)}`:'map SLA column',m.resSlaMetPct!=null&&m.resSlaMetPct<95?'#F59E0B':'#16A34A',delta(m.resSlaMetPct,p.resSlaMetPct,true,' pts',1)],
-    ['Response SLA met',m.respSlaMetPct==null?'–':m.respSlaMetPct+'%',m.respSlaEvaluated?`${fmt(m.respSlaBreaches)} beyond SLA`:'map SLA Response',m.respSlaMetPct!=null&&m.respSlaMetPct<95?'#F59E0B':'#16A34A',delta(m.respSlaMetPct,p.respSlaMetPct,true,' pts',1)],
-    ['MTTR (closed)',m.mttrDays==null?'–':fmt(m.mttrDays,1)+' d',m.medianTtrDays!=null?`median ${fmt(m.medianTtrDays,1)} d`:'','#0EA5A4',delta(m.mttrDays,p.mttrDays,false,' d',1)],
-    ['Recurring defects',fmt(m.recurringDefects),`${m.recurringGroups} patterns · ${m.recurringPct}% of volume`,'#7C3AED',delta(m.recurringDefects,p.recurringDefects,false)],
-    ['Backlog > 30 days',fmt(m.backlogOver30),`of ${fmt(m.open)} open defects`,m.backlogOver30?'#F59E0B':'#16A34A',delta(m.backlogOver30,p.backlogOver30,false)]];
-  $('kpis').innerHTML=K.map(k=>`<div class="kpi" style="--c:${k[3]}"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="s">${k[2]}</div>${k[4]}</div>`).join('');
+    ['Total defects',fmt(m.total),`${fmt(m.closed)} closed · ${fmt(m.open)} open · ${fmt(m.rejected)} rejected`,'#5B5BD6',delta(m.total,p.total,false),'total',spark(Object.values(m.daily),'#5B5BD6')],
+    ['Sev1 + Sev2',fmt(m.sev12),`Sev1 = ${fmt(m.sev1)} · ${fmt(m.total?100*m.sev12/m.total:0,1)}% of volume`,'#E5484D',delta(m.sev12,p.sev12,false),'alert',barH(m.total?100*m.sev12/m.total:0)],
+    ['Resolution SLA met',m.resSlaMetPct==null?'–':m.resSlaMetPct+'%',m.resSlaEvaluated?`${fmt(m.resSlaBreaches)} beyond SLA of ${fmt(m.resSlaEvaluated)}`:'map SLA column',slaC(m.resSlaMetPct),delta(m.resSlaMetPct,p.resSlaMetPct,true,' pts',1),'check',barH(m.resSlaMetPct)],
+    ['Response SLA met',m.respSlaMetPct==null?'–':m.respSlaMetPct+'%',m.respSlaEvaluated?`${fmt(m.respSlaBreaches)} beyond SLA`:'map SLA Response',slaC(m.respSlaMetPct),delta(m.respSlaMetPct,p.respSlaMetPct,true,' pts',1),'bolt',barH(m.respSlaMetPct)],
+    ['MTTR (closed)',m.mttrDays==null?'–':fmt(m.mttrDays,1)+' d',m.medianTtrDays!=null?`median ${fmt(m.medianTtrDays,1)} d`:'','#2BB3A3',delta(m.mttrDays,p.mttrDays,false,' d',1),'clock',''],
+    ['Recurring defects',fmt(m.recurringDefects),`${m.recurringGroups} patterns · ${m.recurringPct}% of volume`,'#F0915A',delta(m.recurringDefects,p.recurringDefects,false),'repeat',barH(m.recurringPct)],
+    ['Backlog > 30 days',fmt(m.backlogOver30),`of ${fmt(m.open)} open defects`,m.backlogOver30?'#F0A93B':'#2FA36B',delta(m.backlogOver30,p.backlogOver30,false),'hour','']];
+  $('kpis').innerHTML=K.map(k=>`<div class="kpi" style="--c:${k[3]}"><div class="kh"><span class="ki">${icon(k[5])}</span>${k[4]?k[4].replace('class="dl','style="margin:0" class="dl'):''}</div><div class="v">${k[1]}</div><div class="l">${k[0]}</div>${k[6]}<div class="s">${k[2]}</div></div>`).join('');
   drawCharts();renderRecurring();renderAutoIns();
 }
 function drawCharts(){
   if(typeof Chart==='undefined')return;const m=S.m,p=S.mp;
-  Chart.defaults.font.family='"IBM Plex Sans Thai",sans-serif';Chart.defaults.color='#64748B';
+  Chart.defaults.font.family='"Plus Jakarta Sans","IBM Plex Sans Thai Looped",sans-serif';Chart.defaults.font.size=11;Chart.defaults.color='#8A8FA8';
+  Object.assign(Chart.defaults.plugins.legend.labels,{usePointStyle:true,pointStyle:'circle',boxWidth:7,boxHeight:7,padding:14});
+  Object.assign(Chart.defaults.plugins.tooltip,{backgroundColor:'#23253A',padding:10,cornerRadius:10,boxPadding:4,titleFont:{weight:'600'}});
+  Chart.defaults.datasets.bar.barPercentage=.62;Chart.defaults.datasets.bar.categoryPercentage=.62;Chart.defaults.datasets.bar.borderRadius=6;Chart.defaults.datasets.bar.borderSkipped=false;
+  const grad=(c,h)=>ctx=>{const {chart}=ctx,a=chart.chartArea;if(!a)return h+'22';const g=chart.ctx.createLinearGradient(0,a.top,0,a.bottom);g.addColorStop(0,h+'40');g.addColorStop(1,h+'00');return g};
+  const center={id:'center',afterDraw(c){const t=c.config.options.plugins.center;if(!t)return;const {ctx,chartArea:a}=c,x=(a.left+a.right)/2,y=(a.top+a.bottom)/2;ctx.save();ctx.textAlign='center';ctx.fillStyle='#23253A';ctx.font='700 22px "Plus Jakarta Sans",sans-serif';ctx.fillText(t[0],x,y+4);ctx.fillStyle='#8A8FA8';ctx.font='500 11px "Plus Jakarta Sans",sans-serif';ctx.fillText(t[1],x,y+20);ctx.restore()}};
   Object.values(S.charts).forEach(c=>c.destroy());S.charts={};
-  const grid={color:'#F1F5F9'},noGrid={display:false},curL=monLabel(m.period),prevL=p?monLabel(p.period):'';
+  const grid={color:'#EEF0F6',drawTicks:false},border={display:false},noGrid={display:false},curL=monLabel(m.period),prevL=p?monLabel(p.period):'';
   const days=Object.keys(m.daily);
-  const ds=[{label:curL,data:Object.values(m.daily),borderColor:'#4F46E5',backgroundColor:'#4F46E522',fill:true,tension:.35,pointRadius:2}];
-  if(p)ds.push({label:prevL,data:days.map(d=>p.daily[d]??null),borderColor:'#94A3B8',borderDash:[5,4],fill:false,tension:.35,pointRadius:0});
+  const ds=[{label:curL,data:Object.values(m.daily),borderColor:'#5B5BD6',backgroundColor:grad(0,'#5B5BD6'),fill:true,tension:.4,borderWidth:2.5,pointRadius:0,pointHoverRadius:5,pointBackgroundColor:'#fff',pointBorderWidth:2}];
+  if(p)ds.push({label:prevL,data:days.map(d=>p.daily[d]??null),borderColor:'#F0915A',borderDash:[5,4],borderWidth:2,fill:false,tension:.4,pointRadius:0});
   $('dailyNote').textContent=p?`(เส้นประ = ${prevL})`:'';
-  S.charts.d=new Chart($('cDaily'),{type:'line',data:{labels:days,datasets:ds},options:{maintainAspectRatio:false,plugins:{legend:{display:!!p,position:'bottom'}},scales:{x:{grid:noGrid},y:{beginAtZero:true,grid}}}});
+  S.charts.d=new Chart($('cDaily'),{type:'line',data:{labels:days,datasets:ds},options:{maintainAspectRatio:false,plugins:{legend:{display:!!p,position:'bottom'}},scales:{x:{grid:noGrid,border},y:{beginAtZero:true,grid,border,ticks:{padding:8}}}}});
   const sk=Object.keys(m.bySeverity);
-  S.charts.s=new Chart($('cSev'),{type:'doughnut',data:{labels:sk,datasets:[{data:sk.map(k=>m.bySeverity[k]),backgroundColor:sk.map(k=>SCOL[k]),borderWidth:2,borderColor:'#fff'}]},options:{maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'right'}}}});
-  const co=m.byCompany.slice(0,8);const coDs=[{label:curL,data:co.map(c=>c.count),backgroundColor:'#4F46E5',borderRadius:6}];
-  if(p)coDs.push({label:prevL,data:co.map(c=>(p.byCompany.find(x=>x.name===c.name)||{}).count||0),backgroundColor:'#CBD5E1',borderRadius:6});
-  S.charts.c=new Chart($('cCo'),{type:'bar',data:{labels:co.map(c=>c.name),datasets:coDs},options:{maintainAspectRatio:false,plugins:{legend:{display:!!p,position:'bottom'}},scales:{y:{beginAtZero:true,grid},x:{grid:noGrid}}}});
+  S.charts.s=new Chart($('cSev'),{type:'doughnut',data:{labels:sk,datasets:[{data:sk.map(k=>m.bySeverity[k]),backgroundColor:sk.map(k=>SCOL[k]),borderWidth:3,borderColor:'#fff',borderRadius:6,spacing:1}]},options:{maintainAspectRatio:false,cutout:'74%',plugins:{legend:{position:'bottom'},center:[fmt(m.total),'defects']}},plugins:[center]});
+  const co=m.byCompany.slice(0,8);const coDs=[{label:curL,data:co.map(c=>c.count),backgroundColor:'#5B5BD6'}];
+  if(p)coDs.push({label:prevL,data:co.map(c=>(p.byCompany.find(x=>x.name===c.name)||{}).count||0),backgroundColor:'#F0915A'});
+  S.charts.c=new Chart($('cCo'),{type:'bar',data:{labels:co.map(c=>c.name),datasets:coDs},options:{maintainAspectRatio:false,plugins:{legend:{display:!!p,position:'bottom'}},scales:{y:{beginAtZero:true,grid,border,ticks:{padding:8}},x:{grid:noGrid,border}}}});
   const ty=m.byType.slice(0,10);
-  S.charts.t=new Chart($('cType'),{type:'bar',data:{labels:ty.map(t=>typeName(t.code)),datasets:[{data:ty.map(t=>t.count),backgroundColor:ty.map((t,i)=>i<3?'#7C3AED':'#C4B5FD'),borderRadius:6}]},options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,grid},y:{grid:noGrid,ticks:{font:{size:11}}}}}});
+  S.charts.t=new Chart($('cType'),{type:'bar',data:{labels:ty.map(t=>typeName(t.code)),datasets:[{data:ty.map(t=>t.count),backgroundColor:ty.map((t,i)=>i<3?'#5B5BD6':'#C9CAF7')}]},options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,grid,border},y:{grid:noGrid,border,ticks:{font:{size:11}}}}}});
   if(p){$('momTitle').textContent=`Severity: ${curL} vs ${prevL}`;
-    S.charts.m=new Chart($('cMom'),{type:'bar',data:{labels:LEVELS,datasets:[{label:prevL,data:LEVELS.map(l=>p.bySeverity[l]||0),backgroundColor:'#CBD5E1',borderRadius:6},{label:curL,data:LEVELS.map(l=>m.bySeverity[l]||0),backgroundColor:LEVELS.map(l=>SCOL[l]),borderRadius:6}]},options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{y:{beginAtZero:true,grid},x:{grid:noGrid}}}})}
+    S.charts.m=new Chart($('cMom'),{type:'bar',data:{labels:LEVELS,datasets:[{label:prevL,data:LEVELS.map(l=>p.bySeverity[l]||0),backgroundColor:'#F0915A'},{label:curL,data:LEVELS.map(l=>m.bySeverity[l]||0),backgroundColor:'#5B5BD6'}]},options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{y:{beginAtZero:true,grid,border,ticks:{padding:8}},x:{grid:noGrid,border}}}})}
   else{$('momTitle').textContent='Status';const st={Closed:m.closed,Open:m.open,Rejected:m.rejected};
-    S.charts.m=new Chart($('cMom'),{type:'bar',data:{labels:Object.keys(st),datasets:[{data:Object.values(st),backgroundColor:['#16A34A','#F59E0B','#94A3B8'],borderRadius:6}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid},x:{grid:noGrid}}}})}
-  S.charts.a=new Chart($('cAge'),{type:'bar',data:{labels:Object.keys(m.openAgingDays),datasets:[{data:Object.values(m.openAgingDays),backgroundColor:['#0EA5A4','#4F46E5','#F59E0B','#F97316','#E11D48'],borderRadius:6}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0},grid},x:{grid:noGrid}}}});
+    S.charts.m=new Chart($('cMom'),{type:'bar',data:{labels:Object.keys(st),datasets:[{data:Object.values(st),backgroundColor:['#5B5BD6','#F0915A','#D5D8E8']}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid,border,ticks:{padding:8}},x:{grid:noGrid,border}}}})}
+  S.charts.a=new Chart($('cAge'),{type:'bar',data:{labels:Object.keys(m.openAgingDays),datasets:[{data:Object.values(m.openAgingDays),backgroundColor:['#C9CAF7','#9C9DEB','#5B5BD6','#F0915A','#E5484D']}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0},grid},x:{grid:noGrid}}}});
 }
-const TCOL={New:'#E11D48',Worsening:'#F59E0B',Persistent:'#4F46E5',Improving:'#16A34A'};
+const TCOL={New:'#E5484D',Worsening:'#D9822B',Persistent:'#5B5BD6',Improving:'#2FA36B'};
 function renderRecurring(){
   const m=S.m,mom=!!S.mp;
   $('recPill').textContent=`${m.recurringGroups} patterns · threshold ≥ ${m.threshold}`;
-  $('recTable').innerHTML=m.recurring.length?`<table><tr><th>#</th><th>Company</th><th>Defect type</th><th>Pattern</th><th>Count</th>${mom?'<th>Prev</th><th>Trend</th>':''}<th>Sev1/2</th><th>Open</th><th>Tracking IDs</th></tr>${m.recurring.slice(0,12).map((r,i)=>`<tr><td>${i+1}</td><td><b>${esc(r.app)}</b></td><td>${esc(typeName(r.cat))}</td><td>${esc(r.topDesc[0]||'')}</td><td><span class="pill">${r.count}</span></td>${mom?`<td>${r.prev}</td><td><span class="pill" style="background:${TCOL[r.trend]}1f;color:${TCOL[r.trend]}">${r.trend}</span></td>`:''}<td>${r.sev12}</td><td>${r.open}</td><td class="mono" style="font-size:11px;color:#64748B">${esc(r.ids.slice(0,4).join(', '))}${r.ids.length>4?' …':''}</td></tr>`).join('')}</table>`:'<p class="sub">ไม่พบ pattern ที่เกิดซ้ำถึง threshold</p>';
-  $('recGone').innerHTML=mom&&m.recurringGone.length?'✅ ลดลงจนไม่ถึง threshold แล้ว: '+m.recurringGone.map(r=>`${esc(r.app)} · ${esc(typeName(r.cat))} (${r.prev} → ${r.now})`).join(' · '):'';
+  $('recTable').innerHTML=m.recurring.length?`<table><tr><th>#</th><th>Company</th><th>Defect type</th><th>Pattern</th><th>Count</th>${mom?'<th>Prev</th><th>Trend</th>':''}<th>Sev1/2</th><th>Open</th><th>Tracking IDs</th></tr>${m.recurring.slice(0,12).map((r,i)=>`<tr><td>${i+1}</td><td><b>${esc(r.app)}</b></td><td>${esc(typeName(r.cat))}</td><td>${esc(r.topDesc[0]||'')}</td><td><span class="pill">${r.count}</span></td>${mom?`<td>${r.prev}</td><td><span class="pill" style="background:${TCOL[r.trend]}1f;color:${TCOL[r.trend]}">${r.trend}</span></td>`:''}<td>${r.sev12}</td><td>${r.open}</td><td class="mono" style="font-size:11px;color:#8A8FA8">${esc(r.ids.slice(0,4).join(', '))}${r.ids.length>4?' …':''}</td></tr>`).join('')}</table>`:'<p class="sub">ไม่พบ pattern ที่เกิดซ้ำถึง threshold</p>';
+  $('recGone').innerHTML=mom&&m.recurringGone.length?'ลดลงจนไม่ถึง threshold แล้ว: '+m.recurringGone.map(r=>`${esc(r.app)} · ${esc(typeName(r.cat))} (${r.prev} → ${r.now})`).join(' · '):'';
 }
 function renderAutoIns(){
   const m=S.m,p=S.mp,I=[];
@@ -583,7 +640,7 @@ function renderAutoIns(){
   if(m.byType[0])I.push(['Low',`Top defect type: ${typeName(m.byType[0].code)}`,`${m.byType[0].count} defects (${m.byType[0].pct}%)`]);
   if(m.rejectedPct>=8)I.push(['Medium',`Rejected rate ${m.rejectedPct}%`,`${m.rejected} defect ถูก reject → อาจต้อง train user เรื่องการ raise defect`]);
   if(m.backlogOver30)I.push(['Medium',`${m.backlogOver30} open defects aged > 30 days`,'Aged backlog เสี่ยง SLA ควรทำ backlog clean-up']);
-  const c={High:'#E11D48',Medium:'#F59E0B',Low:'#0EA5A4'};
+  const c={High:'#E5484D',Medium:'#D9822B',Low:'#2BB3A3'};
   $('autoIns').innerHTML=I.map(i=>`<div class="insc" style="--c:${c[i[0]]}"><div class="sev">${i[0]}</div><div class="t">${esc(i[1])}</div><div class="d">${esc(i[2])}</div></div>`).join('');
 }
 
@@ -641,14 +698,14 @@ function unalias(s){let t=String(s??'');for(const [real,a] of Object.entries(S.a
 $('btnRender').onclick=()=>{const raw=$('aiIn').value.trim();if(!raw){toast('วางคำตอบจาก Copilot ก่อน');return}renderAI(raw,'Microsoft Copilot (manual)')};
 function renderAI(raw,src){
   let j=null;try{const s=raw.replace(/```(json)?/gi,'');j=JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1))}catch(e){}
-  const allowed=allowedNums(S.summary),st={ok:0,bad:0},V=t=>verifyText(unalias(t),allowed,st),sc={High:'#E11D48',Medium:'#F59E0B',Low:'#0EA5A4'};
+  const allowed=allowedNums(S.summary),st={ok:0,bad:0},V=t=>verifyText(unalias(t),allowed,st),sc={High:'#E5484D',Medium:'#D9822B',Low:'#2BB3A3'};
   let h='';
   if(j){
     if(j.executive_summary)h+=`<div class="exec">${V(j.executive_summary)}</div>`;
-    if(j.key_findings?.length)h+=`<h3 style="margin:18px 0 10px;font-size:15px">Key findings</h3><div class="ins">${j.key_findings.map(f=>`<div class="insc" style="--c:${sc[f.severity]||'#4F46E5'}"><div class="sev">${esc(f.severity||'')}</div><div class="t">${V(f.title)}</div><div class="d">${V(f.detail)}</div></div>`).join('')}</div>`;
-    if(j.recurring_analysis?.length)h+=`<h3 style="margin:18px 0 10px;font-size:15px">Recurring defect analysis</h3><table><tr><th>Pattern</th><th>Likely root cause</th><th>Recommended action</th></tr>${j.recurring_analysis.map(r=>`<tr><td><b>${V(r.pattern)}</b></td><td>${V(r.likely_root_cause)}</td><td>${V(r.recommended_action)}</td></tr>`).join('')}</table>`;
-    if(j.risks?.length)h+=`<h3 style="margin:18px 0 10px;font-size:15px">Risks</h3><ul>${j.risks.map(r=>`<li>${V(r)}</li>`).join('')}</ul>`;
-    if(j.recommendations?.length)h+=`<h3 style="margin:18px 0 10px;font-size:15px">Recommendations</h3><table><tr><th>Action</th><th>Owner</th><th>Priority</th><th>Timeline</th></tr>${j.recommendations.map(r=>`<tr><td>${V(r.action)}</td><td>${V(r.owner)}</td><td><span class="pill" style="background:${(sc[r.priority]||'#4F46E5')}22;color:${sc[r.priority]||'#4F46E5'}">${esc(r.priority||'')}</span></td><td>${V(r.timeline)}</td></tr>`).join('')}</table>`;
+    if(j.key_findings?.length)h+=`<h3 class="sec-t">Key findings</h3><div class="ins">${j.key_findings.map(f=>`<div class="insc" style="--c:${sc[f.severity]||'#5B5BD6'}"><div class="sev">${esc(f.severity||'')}</div><div class="t">${V(f.title)}</div><div class="d">${V(f.detail)}</div></div>`).join('')}</div>`;
+    if(j.recurring_analysis?.length)h+=`<h3 class="sec-t">Recurring defect analysis</h3><table><tr><th>Pattern</th><th>Likely root cause</th><th>Recommended action</th></tr>${j.recurring_analysis.map(r=>`<tr><td><b>${V(r.pattern)}</b></td><td>${V(r.likely_root_cause)}</td><td>${V(r.recommended_action)}</td></tr>`).join('')}</table>`;
+    if(j.risks?.length)h+=`<h3 class="sec-t">Risks</h3><ul>${j.risks.map(r=>`<li>${V(r)}</li>`).join('')}</ul>`;
+    if(j.recommendations?.length)h+=`<h3 class="sec-t">Recommendations</h3><table><tr><th>Action</th><th>Owner</th><th>Priority</th><th>Timeline</th></tr>${j.recommendations.map(r=>`<tr><td>${V(r.action)}</td><td>${V(r.owner)}</td><td><span class="pill" style="background:${(sc[r.priority]||'#5B5BD6')}22;color:${sc[r.priority]||'#5B5BD6'}">${esc(r.priority||'')}</span></td><td>${V(r.timeline)}</td></tr>`).join('')}</table>`;
   }else h=`<div class="note">อ่านเป็น JSON ไม่ได้ — แสดงเป็นข้อความแทน</div><div class="exec" style="white-space:pre-wrap;margin-top:8px">${V(raw)}</div>`;
   h+=`<p class="sub" style="margin-top:12px">AI-generated by ${esc(src)} from validated summary data · <mark class="ver">green</mark> = matches source data · <mark class="unv">amber</mark> = not found in data, verify before use</p>`;
   $('aiOut').innerHTML=h;
@@ -664,9 +721,9 @@ async function callAI(task,question){
   if(!res.ok)throw new Error(j.error||('HTTP '+res.status));return j;
 }
 $('btnGen').onclick=async()=>{
-  const b=$('btnGen');b.disabled=true;$('genStatus').textContent='⏳ AI กำลังวิเคราะห์…';
-  try{const j=await callAI('insight');renderAI(j.text,j.provider);$('genStatus').textContent='✅ เสร็จแล้ว';$('manualBox').open=false;$('aiOut').scrollIntoView({behavior:'smooth'})}
-  catch(e){$('genStatus').textContent='⚠️ '+e.message+' — ใช้ Manual mode ด้านล่างแทนได้';$('manualBox').open=true}
+  const b=$('btnGen');b.disabled=true;$('genStatus').textContent='AI กำลังวิเคราะห์…';
+  try{const j=await callAI('insight');renderAI(j.text,j.provider);$('genStatus').textContent='เสร็จแล้ว';$('manualBox').open=false;$('aiOut').scrollIntoView({behavior:'smooth'})}
+  catch(e){$('genStatus').textContent=e.message+' — ใช้ Manual mode ด้านล่างแทนได้';$('manualBox').open=true}
   finally{b.disabled=false}
 };
 const CHIPS=['Company ไหนน่าเป็นห่วงที่สุด เพราะอะไร?','Recurring ตัวไหนควรเปิด Problem ticket ก่อน?','เดือนนี้ดีขึ้นหรือแย่ลงกว่าเดือนก่อน?','สรุป 3 bullet สำหรับผู้บริหาร'];
@@ -676,11 +733,11 @@ $('btnAsk').onclick=ask;$('askQ').onkeydown=e=>{if(e.key==='Enter')ask()};
 async function ask(){
   const q=$('askQ').value.trim();if(!q)return;if(!S.m){toast('Validate ข้อมูลก่อน');return}
   const el=document.createElement('div');
-  el.innerHTML=`<div style="background:var(--navy);color:#fff;padding:8px 12px;border-radius:12px 12px 2px 12px;max-width:80%;margin-left:auto;width:fit-content">${esc(q)}</div><div class="exec" style="margin-top:6px;font-size:14px">⏳ กำลังคิด…</div>`;
+  el.innerHTML=`<div class="ask-q">${esc(q)}</div><div class="exec" style="margin-top:6px;font-size:14px">กำลังคิด…</div>`;
   $('askLog').prepend(el);$('askQ').value='';
   try{const j=await callAI('ask',q);const st={ok:0,bad:0};
-    el.lastElementChild.innerHTML=verifyText(unalias(j.text),allowedNums(S.summary),st).replace(/\n/g,'<br>')+`<div class="sub" style="margin:6px 0 0;font-size:11px">${esc(j.provider)} · ${st.ok} verified${st.bad?` · <b style="color:#B45309">${st.bad} unverified</b>`:''}</div>`}
-  catch(e){el.lastElementChild.innerHTML='⚠️ '+esc(e.message)}
+    el.lastElementChild.innerHTML=verifyText(unalias(j.text),allowedNums(S.summary),st).replace(/\n/g,'<br>')+`<div class="sub" style="margin:6px 0 0;font-size:11px">${esc(j.provider)} · ${st.ok} verified${st.bad?` · <b style="color:#9A620F">${st.bad} unverified</b>`:''}</div>`}
+  catch(e){el.lastElementChild.innerHTML=esc(e.message)}
 }
 
 /* ================= SIGN-OFF ================= */
