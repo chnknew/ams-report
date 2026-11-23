@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMS Monthly Defect Report Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --navy:#0B1B33; --navy2:#13294B; --ink:#0F172A; --muted:#64748B; --line:#E2E8F0;
+  --bg:#F4F6FA; --card:#FFFFFF; --accent:#4F46E5; --teal:#0EA5A4; --amber:#F59E0B;
+  --rose:#E11D48; --green:#16A34A; --radius:14px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"IBM Plex Sans Thai",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5}
+.mono{font-family:"IBM Plex Mono",monospace}
+header.hero{background:radial-gradient(1200px 400px at 85% -20%,#4F46E555,transparent),linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:28px 32px 70px}
+.hero .brand{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:.08em;font-size:12px;opacity:.85;text-transform:uppercase}
+.hero .dot{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--accent))}
+.hero h1{margin:10px 0 4px;font-size:28px;font-weight:700}
+.hero p{margin:0;opacity:.75}
+.stepper{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
+.step{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:#ffffff14;font-size:12px;border:1px solid #ffffff22}
+.step b{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#ffffff22;font-size:11px}
+.step.done{background:#0EA5A433;border-color:#0EA5A4}
+.step.done b{background:var(--teal)}
+main{max-width:1240px;margin:-48px auto 40px;padding:0 20px;display:flex;flex-direction:column;gap:18px}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:0 1px 2px #0f172a0d,0 8px 24px #0f172a0a;padding:20px 22px;border:1px solid #eef1f6}
+.card h2{margin:0 0 4px;font-size:17px;display:flex;align-items:center;gap:8px}
+.card h2 .num{width:24px;height:24px;border-radius:7px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:12px}
+.sub{color:var(--muted);margin:0 0 14px;font-size:13px}
+.drop{border:2px dashed #CBD5E1;border-radius:12px;padding:30px;text-align:center;cursor:pointer;transition:.2s;background:#FAFBFF}
+.drop.over{border-color:var(--accent);background:#EEF2FF}
+.drop .big{font-size:16px;font-weight:600}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{border:0;border-radius:10px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer;background:var(--navy);color:#fff}
+.btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.btn.accent{background:linear-gradient(135deg,var(--accent),#7C3AED)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:9px;padding:7px 10px;background:#fff;color:var(--ink)}
+textarea{width:100%;min-height:140px;font-family:"IBM Plex Mono",monospace;font-size:12px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:500}
+.grid-map{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.req{color:var(--rose)}
+.hidden{display:none!important}
+.checks{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.chk{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;padding:9px 12px;border-radius:10px;background:#F8FAFC;border:1px solid var(--line)}
+.chk .ic{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700}
+.pass .ic{background:var(--green)} .warn .ic{background:var(--amber)} .fail .ic{background:var(--rose)} .pend .ic{background:#94A3B8}
+.chk .d{font-size:12px;color:var(--muted)}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600}
+.badge.ok{background:#DCFCE7;color:#166534} .badge.bad{background:#FFE4E6;color:#9F1239} .badge.mid{background:#FEF3C7;color:#92400E}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.kpi{border-radius:12px;padding:14px 16px;background:linear-gradient(180deg,#fff,#F8FAFF);border:1px solid var(--line);position:relative;overflow:hidden}
+.kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,var(--accent))}
+.kpi .l{font-size:12px;color:var(--muted);font-weight:500}
+.kpi .v{font-size:26px;font-weight:700;margin-top:2px}
+.kpi .s{font-size:11px;color:var(--muted)}
+.charts{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;margin-top:14px}
+.ch{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff}
+.ch h3{margin:0 0 8px;font-size:13px;font-weight:600}
+.ch .box{position:relative;height:230px}
+.c8{grid-column:span 8}.c4{grid-column:span 4}.c6{grid-column:span 6}.c12{grid-column:span 12}
+@media(max-width:900px){.c8,.c4,.c6{grid-column:span 12}}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:8px;border-bottom:1px solid var(--line)}
+td{padding:8px;border-bottom:1px solid #F1F5F9;vertical-align:top}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:#EEF2FF;color:#3730A3}
+.ins{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.insc{border-radius:12px;padding:14px;border:1px solid var(--line);background:#fff;border-top:4px solid var(--c,var(--accent))}
+.insc .t{font-weight:600;margin-bottom:4px}
+.insc .d{font-size:13px;color:#334155}
+.sev{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
+.draft{position:relative}
+.draft:after{content:"DRAFT – NOT CERTIFIED";position:absolute;top:10px;right:16px;font-weight:700;color:var(--rose);border:2px solid var(--rose);padding:2px 10px;border-radius:6px;font-size:12px;transform:rotate(3deg);background:#fff}
+mark.unv{background:#FEF3C7;border-bottom:2px solid var(--amber);padding:0 2px}
+mark.ver{background:#DCFCE7;padding:0 2px}
+.exec{font-size:15px;line-height:1.7;background:linear-gradient(135deg,#EEF2FF,#F0FDFA);border-radius:12px;padding:16px 18px;border:1px solid #E0E7FF}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;opacity:0;transition:.3s;pointer-events:none;z-index:9}
+.toast.show{opacity:1}
+.sign{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.note{font-size:12px;color:var(--muted);background:#F8FAFC;border-left:3px solid var(--accent);padding:8px 12px;border-radius:6px}
+@media print{
+  body{background:#fff}
+  header.hero{padding:16px 20px 20px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .stepper,.noprint{display:none!important}
+  main{margin:0;max-width:none}
+  .card{box-shadow:none;break-inside:avoid;border:1px solid #ddd}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+.drops{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}
+@media(max-width:700px){.drops{grid-template-columns:1fr}}
+.drop{position:relative}
+.drop.alt{background:#F8FAFC;border-color:#E2E8F0}
+.drop.loaded{border-style:solid;border-color:var(--teal);background:#F0FDFA}
+.drop .tag{position:absolute;top:10px;left:12px;font-size:10px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.drop .fname{margin-top:8px;font-size:12px;font-weight:600;color:#0F766E}
+.kpi .dl{display:inline-block;margin-top:6px;font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px}
+.dl.good{background:#DCFCE7;color:#166534}.dl.bad{background:#FFE4E6;color:#9F1239}.dl.flat{background:#F1F5F9;color:#475569}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="brand"><span class="dot"></span>Digital Controls · AMS</div>
+  <h1>AMS Monthly Defect Report</h1>
+  <p id="heroSub">Upload the monthly Archer export → validate → auto-build the report → AI insight</p>
+  <div class="stepper">
+    <div class="step" id="st1"><b>1</b>Upload</div>
+    <div class="step" id="st2"><b>2</b>Map &amp; Validate</div>
+    <div class="step" id="st3"><b>3</b>Dashboard</div>
+    <div class="step" id="st4"><b>4</b>AI Insight</div>
+    <div class="step" id="st5"><b>5</b>Sign-off &amp; Export</div>
+  </div>
+</header>
+
+<main>
+<!-- 1. UPLOAD -->
+<section class="card noprint" id="secUpload">
+  <h2><span class="num">1</span>Upload Archer export</h2>
+  <p class="sub">ลากไฟล์ .xlsx / .csv มาวาง ไฟล์ถูกอ่านใน browser เท่านั้น ไม่ถูกส่งออกไปไหน · ใส่ไฟล์เดือนก่อนด้วยเพื่อดู Month-over-Month</p>
+  <div class="drops">
+    <div class="drop" id="dropCur">
+      <div class="tag">REQUIRED</div>
+      <div class="big">📂 เดือนที่จะทำ report</div>
+      <div class="sub" style="margin:6px 0 0">Drag &amp; drop หรือคลิก · .xlsx .xls .csv</div>
+      <div class="fname" id="infoCur"></div>
+      <input type="file" id="fileCur" accept=".xlsx,.xls,.csv" class="hidden">
+    </div>
+    <div class="drop alt" id="dropPrev">
+      <div class="tag">OPTIONAL · MoM</div>
+      <div class="big">🗂️ เดือนก่อนหน้า</div>
+      <div class="sub" style="margin:6px 0 0">ใช้เทียบ trend และ recurring ข้ามเดือน</div>
+      <div class="fname" id="infoPrev"></div>
+      <input type="file" id="filePrev" accept=".xlsx,.xls,.csv" class="hidden">
+    </div>
+  </div>
+  <div class="row" style="margin-top:12px">
+    <button class="btn ghost" id="btnSample">ลองด้วยข้อมูลตัวอย่าง (มิ.ย. + ก.ค. มี error ฝังไว้)</button>
+    <label class="f hidden" id="sheetRow">Sheet <select id="sheetSel"></select></label>
+  </div>
+</section>
+
+<!-- 2. MAP & VALIDATE -->
+<section class="card noprint hidden" id="secMap">
+  <h2><span class="num">2</span>Column mapping &amp; control points</h2>
+  <p class="sub">ระบบเดาชื่อ column ให้อัตโนมัติ แก้ได้ถ้าไม่ตรง (<span class="req">*</span> = จำเป็น) · ไฟล์เดือนก่อนใช้ mapping เดียวกัน</p>
+  <div class="grid-map" id="mapGrid"></div>
+  <div class="row" style="margin-top:16px;align-items:flex-start">
+    <label class="f">Reporting month <input type="month" id="month"></label>
+    <label class="f">Record count ใน Archer (tie-out) <input type="number" id="archerCount" placeholder="เช่น 148" style="width:150px"></label>
+    <label class="f">Recurring = เกิดซ้ำ ≥ (ครั้ง) <input type="number" id="recThr" value="3" min="2" style="width:80px"></label>
+    <label class="f">Recurring จับกลุ่มโดย <select id="recKey"><option value="acd">Company + Defect type + Description</option><option value="ac">Company + Defect type</option><option value="ad">Company + Description</option></select></label>
+    <label class="f" title="ใช้เมื่อไม่มี column SLA Resolution">SLA resolution target (วัน) Sev1/Sev2/Sev3H/Sev3M/Sev4 <input id="slaT" value="1,3,5,10,20" style="width:150px"></label>
+  </div>
+  <div class="row" style="margin-top:12px;align-items:flex-start">
+    <label class="f" style="flex:1;min-width:260px">Defect type names (optional) — 1 บรรทัดต่อ 1 type เช่น <span class="mono">01=Login / Access</span>
+      <textarea id="typeLabels" style="min-height:70px" placeholder="01=Login / Access&#10;02=UI display&#10;07=Interface / Integration"></textarea></label>
+  </div>
+  <div class="row" style="margin-top:14px;justify-content:space-between">
+    <div id="valBadge"></div>
+    <div class="row">
+      <button class="btn ghost" id="btnLog">Copy exception log (CSV)</button>
+      <button class="btn" id="btnRun">Validate &amp; build report →</button>
+    </div>
+  </div>
+  <div class="checks" id="checks"></div>
+  <div id="prevVal" class="note hidden" style="margin-top:10px"></div>
+</section>
+
+<!-- 3. DASHBOARD -->
+<section class="card hidden" id="secDash">
+  <div class="row" style="justify-content:space-between">
+    <div>
+      <h2><span class="num">3</span><span id="dashTitle">Executive dashboard</span></h2>
+      <p class="sub" id="dashSub"></p>
+    </div>
+    <div id="certBadge"></div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="charts">
+    <div class="ch c8"><h3>Daily defect volume <span class="sub" id="dailyNote"></span></h3><div class="box"><canvas id="cDaily"></canvas></div></div>
+    <div class="ch c4"><h3>By severity</h3><div class="box"><canvas id="cSev"></canvas></div></div>
+    <div class="ch c6"><h3>By company</h3><div class="box"><canvas id="cCo"></canvas></div></div>
+    <div class="ch c6"><h3>By defect type (category)</h3><div class="box"><canvas id="cType"></canvas></div></div>
+    <div class="ch c6"><h3 id="momTitle">Severity mix</h3><div class="box"><canvas id="cMom"></canvas></div></div>
+    <div class="ch c6"><h3>Open backlog aging (days)</h3><div class="box"><canvas id="cAge"></canvas></div></div>
+    <div class="ch c12"><h3>Recurring defects <span class="pill" id="recPill"></span></h3><div id="recTable" style="overflow-x:auto"></div><div id="recGone" class="sub" style="margin:8px 0 0"></div></div>
+  </div>
+  <h3 style="margin:22px 0 10px;font-size:15px">⚡ Auto insights (rule-based, คำนวณจากข้อมูลจริง)</h3>
+  <div class="ins" id="autoIns"></div>
+</section>
+
+<!-- 4. AI -->
+<section class="card hidden" id="secAI">
+  <h2><span class="num">4</span>AI insight</h2>
+  <div class="noprint">
+    <p class="sub">AI วิเคราะห์จาก<b>ตัวเลขสรุปที่ผ่าน validation แล้ว</b> (ไม่ส่งข้อมูลรายแถว ไม่ส่งชื่อคน) และระบบจะ<b>ตรวจตัวเลขทุกตัว</b>ที่ AI เขียนเทียบกับข้อมูลจริง</p>
+    <div class="row">
+      <label class="f">ภาษา insight <select id="lang"><option>English</option><option>Thai</option></select></label>
+      <label class="f" style="flex-direction:row;align-items:center;gap:6px;color:var(--ink)"><input type="checkbox" id="mask" checked> Mask ชื่อ company</label>
+      <label class="f" style="flex-direction:row;align-items:center;gap:6px;color:var(--ink)"><input type="checkbox" id="inclDesc"> ส่ง sample description ของ recurring</label>
+      <label class="f">Passcode (ถ้าตั้งไว้) <input type="password" id="passcode" style="width:130px"></label>
+      <button class="btn accent" id="btnGen">✨ Generate AI insight</button>
+      <span id="genStatus" class="sub" style="margin:0"></span>
+    </div>
+    <details id="manualBox" style="margin-top:12px"><summary class="sub" style="cursor:pointer">Manual mode: ใช้ Copilot (copy prompt → วางคำตอบกลับ)</summary>
+      <div class="row" style="margin-top:8px"><button class="btn ghost" id="btnPrompt">① Copy prompt for Copilot</button></div>
+      <textarea id="promptBox" readonly style="margin-top:8px"></textarea>
+      <div style="margin-top:8px"><textarea id="aiIn" placeholder="③ วางคำตอบจาก Copilot ที่นี่ (JSON)"></textarea></div>
+      <div class="row" style="margin-top:8px"><button class="btn" id="btnRender">Render &amp; verify →</button></div>
+    </details>
+    <div class="row" style="margin-top:8px"><span id="verBadge"></span></div>
+  </div>
+  <div id="aiOut" style="margin-top:14px"></div>
+  <div class="noprint" id="askBox" style="margin-top:18px;border-top:1px solid var(--line);padding-top:14px">
+    <h3 style="margin:0 0 8px;font-size:15px">💬 ถาม AI เกี่ยวกับข้อมูลเดือนนี้</h3>
+    <div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:8px" id="askChips"></div>
+    <div class="row"><input id="askQ" placeholder="เช่น company ไหนน่าเป็นห่วงที่สุด และควรทำอะไรก่อน?" style="flex:1;min-width:240px"><button class="btn" id="btnAsk">ถาม</button></div>
+    <div id="askLog" style="display:flex;flex-direction:column;gap:10px;margin-top:12px"></div>
+  </div>
+</section>
+
+<!-- 5. SIGN-OFF -->
+<section class="card hidden" id="secSign">
+  <h2><span class="num">5</span>Sign-off &amp; export</h2>
+  <p class="sub">Control evidence: source file, row count, validation result และผู้ review</p>
+  <div id="evidence" class="note" style="margin-bottom:12px"></div>
+  <div class="sign">
+    <label class="f">Prepared by <input id="prep"></label>
+    <label class="f">Reviewed by <input id="rev"></label>
+    <label class="f">Review date <input type="date" id="revDate"></label>
+  </div>
+  <div class="row noprint" style="margin-top:14px">
+    <button class="btn accent" id="btnPrint">Export PDF</button>
+    <span class="sub" style="margin:0">ถ้ากดแล้วไม่ขึ้น (บางหน้าต่าง preview บล็อกไว้) ให้เปิดจากไฟล์ / Vercel แล้วกด Ctrl+P</span>
+  </div>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= CONFIG ================= */
+const FIELDS=[
+ {key:'id',label:'Tracking ID',req:1,syn:['tracking id','incident id','ticket id','defect id','id','number','ticket']},
+ {key:'opened',label:'Creation date/time',req:1,syn:['creation date time','creation date','created date','creation','created','opened','opened date','open date','reported date','date created']},
+ {key:'sev',label:'Severity',req:1,syn:['severity','priority','sev']},
+ {key:'status',label:'Status',req:1,syn:['status','state','defect status']},
+ {key:'resolved',label:'Resolution date',syn:['resolution date','resolved date','resolved','closed date','close date','date closed']},
+ {key:'app',label:'Company',syn:['company','entity','application','application name','app','system']},
+ {key:'cat',label:'Defect type (category)',syn:['defect type','category','incident category','type','classification']},
+ {key:'desc',label:'Defect description',syn:['defect description','short description','description','summary','title']},
+ {key:'slaRes',label:'SLA – Resolution',syn:['resolution','sla resolution','resolution sla','sla breached','sla met']},
+ {key:'slaResp',label:'SLA – Response',syn:['sla response','response sla','response']},
+ {key:'ageing',label:'Defect ageing (days)',syn:['defect ageing','defect aging','ageing','aging','age']},
+ {key:'complexity',label:'Complexity',syn:['complexity']},
+ {key:'raisedBy',label:'Raised by (ไม่ส่งให้ AI)',syn:['defect raised by','raised by','reported by','requester']}
+];
+const LEVELS=['Sev1','Sev2','Sev3 High','Sev3 Medium','Sev4'];
+const SCOL={'Sev1':'#E11D48','Sev2':'#F59E0B','Sev3 High':'#4F46E5','Sev3 Medium':'#A5B4FC','Sev4':'#0EA5A4','Unknown':'#CBD5E1'};
+const S={cur:null,prev:null,map:{},rows:[],prevRows:[],checks:[],exceptions:[],prevChecks:null,m:null,mp:null,charts:{},alias:{},summary:null,types:{}};
+const $=id=>document.getElementById(id);
+
+/* ================= HELPERS ================= */
+const norm=s=>String(s??'').toLowerCase().replace(/[_\-.\/]/g,' ').replace(/\s+/g,' ').trim();
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2400)}
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function toDate(v){
+  if(v===''||v==null)return null;
+  if(v instanceof Date)return isNaN(v)?null:v;
+  if(typeof v==='number'){if(v<1000)return null;return new Date(Math.round((v-25569)*86400000)+new Date().getTimezoneOffset()*60000)}
+  const s=String(v).trim();
+  const m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})(?:[ T,]+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?)?/i);
+  if(m){let [,d,mo,y,h,mi,se,ap]=m;h=+(h||0);if(ap){ap=ap.toUpperCase();if(ap==='PM'&&h<12)h+=12;if(ap==='AM'&&h===12)h=0}
+    let yy=+y;if(yy>2400)yy-=543;const dt=new Date(yy,+mo-1,+d,h,+(mi||0),+(se||0));return isNaN(dt)?null:dt}
+  const t=Date.parse(s);return isNaN(t)?null:new Date(t);
+}
+function sevOf(v){
+  const s=norm(v);if(!s)return null;
+  const m=s.match(/(?:sev(?:erity)?|p|priority)?\s*([0-9])/);
+  if(m){const n=+m[1];if(n===1)return'Sev1';if(n===2)return'Sev2';if(n===4)return'Sev4';
+    if(n===3){if(/high/.test(s))return'Sev3 High';if(/med/.test(s))return'Sev3 Medium';return null}return null}
+  if(/crit/.test(s))return'Sev1';if(/high/.test(s))return'Sev2';if(/med|moder/.test(s))return'Sev3 Medium';if(/low/.test(s))return'Sev4';return null;
+}
+function stateOf(s){const n=norm(s);if(/reject|cancel|invalid|duplicate|withdraw/.test(n))return'rejected';if(/(closed|resolved|complete|done|fulfil)/.test(n))return'closed';return'open'}
+function slaFlag(v,header){const s=norm(v);if(!s)return null;
+  if(/(beyond|breach|outside|exceed|missed|not met|late|fail)/.test(s))return true;
+  if(/(within|met|made|on time|ontime|achiev|pass)/.test(s))return false;
+  const t=['y','yes','true','1','x'].includes(s);if(['n','no','false','0'].includes(s)||t){return /(met|made|within)/.test(norm(header))?!t:t}return null}
+const fmt=(n,d=0)=>n==null||isNaN(n)?'–':Number(n).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dayDiff=(a,b)=>Math.round((new Date(a.getFullYear(),a.getMonth(),a.getDate())-new Date(b.getFullYear(),b.getMonth(),b.getDate()))/864e5);
+const typeCode=v=>{const s=String(v??'').trim();return /^\d+$/.test(s)?s.padStart(2,'0'):s};
+const typeName=c=>c&&S.types[c]?`${c} · ${S.types[c]}`:(c||'(blank)');
+const monLabel=ym=>ym?new Date(ym+'-01T00:00:00').toLocaleString('en-US',{month:'short',year:'numeric'}):'';
+function setStep(n){for(let i=1;i<=5;i++)$('st'+i).classList.toggle('done',i<=n)}
+function modeMonth(raw,col){const c={};raw.forEach(r=>{const d=toDate(r[col]);if(d){const k=ymd(d).slice(0,7);c[k]=(c[k]||0)+1}});const b=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];return b?b[0]:''}
+
+/* ================= UPLOAD ================= */
+function wireDrop(dropId,inputId,slot){
+  const d=$(dropId);d.onclick=()=>$(inputId).click();
+  d.ondragover=e=>{e.preventDefault();d.classList.add('over')};d.ondragleave=()=>d.classList.remove('over');
+  d.ondrop=e=>{e.preventDefault();d.classList.remove('over');const fs=[...e.dataTransfer.files];
+    if(slot==='cur'&&fs.length>1){ // 2 files dropped together: newer month = current
+      Promise.all(fs.slice(0,2).map(readWB)).then(assignTwo);return}
+    if(fs[0])readWB(fs[0]).then(o=>setFile(slot,o))};
+  $(inputId).onchange=e=>{if(e.target.files[0])readWB(e.target.files[0]).then(o=>setFile(slot,o));e.target.value=''};
+}
+wireDrop('dropCur','fileCur','cur');wireDrop('dropPrev','filePrev','prev');
+function readWB(f){return new Promise((ok,bad)=>{
+  if(typeof XLSX==='undefined'){toast('โหลดไลบรารี SheetJS ไม่ได้ — เช็กอินเทอร์เน็ต');return bad()}
+  const r=new FileReader();r.onload=ev=>{try{const wb=XLSX.read(new Uint8Array(ev.target.result),{type:'array',cellDates:true});ok(parseWB(wb,wb.SheetNames[0],f.name,f.size))}catch(err){toast('อ่านไฟล์ไม่ได้: '+err.message);bad(err)}};r.readAsArrayBuffer(f)})}
+function parseWB(wb,sheet,name,size){
+  const aoa=XLSX.utils.sheet_to_json(wb.Sheets[sheet],{header:1,defval:'',raw:true});
+  let h=0;for(let i=0;i<Math.min(aoa.length,15);i++){if(aoa[i].filter(c=>String(c).trim()!=='').length>=3){h=i;break}}
+  const headers=(aoa[h]||[]).map((c,i)=>String(c).trim()||('Column '+(i+1)));
+  const raw=aoa.slice(h+1).filter(r=>r.some(c=>String(c).trim()!=='')).map(r=>{const o={};headers.forEach((k,i)=>o[k]=r[i]??'');return o});
+  return {wb,sheet,fileName:name,size,headers,raw};
+}
+function assignTwo(arr){
+  // pick the later month as current using any date-like header
+  const guess=o=>{const col=o.headers.find(h=>/creat|open|date/i.test(h));return col?modeMonth(o.raw,col):''};
+  arr.sort((a,b)=>guess(a)<guess(b)?-1:1);setFile('prev',arr[0]);setFile('cur',arr[1]);
+}
+function setFile(slot,o){
+  S[slot]=o;const info=`✅ ${o.fileName} · ${o.raw.length} rows`;
+  $(slot==='cur'?'infoCur':'infoPrev').textContent=info;$(slot==='cur'?'dropCur':'dropPrev').classList.add('loaded');
+  if(slot==='cur'){
+    const sel=$('sheetSel');sel.innerHTML=o.wb.SheetNames.map(n=>`<option ${n===o.sheet?'selected':''}>${esc(n)}</option>`).join('');
+    $('sheetRow').classList.toggle('hidden',o.wb.SheetNames.length<2);
+    sel.onchange=()=>setFile('cur',parseWB(o.wb,sel.value,o.fileName,o.size));
+    autoMap();renderMap();$('secMap').classList.remove('hidden');setStep(1);
+    if(S.map.opened)$('month').value=modeMonth(o.raw,S.map.opened);
+    $('secMap').scrollIntoView({behavior:'smooth'});
+  }
+}
+function autoMap(){
+  S.map={};const used=new Set();const H=S.cur.headers.map(h=>[h,norm(h)]);
+  for(const f of FIELDS){const hit=H.find(([h,n])=>!used.has(h)&&f.syn.includes(n));if(hit){S.map[f.key]=hit[0];used.add(hit[0])}}
+  for(const f of FIELDS){if(S.map[f.key])continue;const hit=H.find(([h,n])=>!used.has(h)&&f.syn.some(s=>s.length>4&&n.includes(s)));if(hit){S.map[f.key]=hit[0];used.add(hit[0])}}
+}
+function renderMap(){
+  $('mapGrid').innerHTML=FIELDS.map(f=>`<label class="f">${f.label}${f.req?' <span class="req">*</span>':''}
+   <select data-k="${f.key}"><option value="">— not in file —</option>${S.cur.headers.map(h=>`<option ${S.map[f.key]===h?'selected':''}>${esc(h)}</option>`).join('')}</select></label>`).join('');
+  $('mapGrid').querySelectorAll('select').forEach(s=>s.onchange=()=>{S.map[s.dataset.k]=s.value||undefined});
+}
+
+/* ================= SAMPLE DATA (same schema as Archer export) ================= */
+const SAMPLE_TYPES={'01':['Login / Access','User unable to access {m} module'],'02':['UI display','Dropdown list not showing values in {m}'],'03':['SSO / Authentication','MFA prompt not received for {m}'],
+ '04':['Data validation','Invalid date accepted in {m} form'],'05':['Performance','{m} screen slow to load (>30s)'],'06':['Reporting','{m} report shows incorrect totals'],'07':['Interface / Integration','API call to {m} returns 500 error'],
+ '08':['Batch job','Nightly batch job for {m} aborted'],'09':['Workflow / Approval','Approval stuck at pending in {m} workflow'],'10':['Notification','Email notification not sent from {m}'],'11':['Month-end','Month-end accrual not posted in {m}'],
+ '12':['Master data','Vendor master data not updated in {m}'],'13':['Calculation','Rounding difference in {m} amounts'],'14':['Payment','Payment status not updated in {m}'],'15':['Configuration','Wrong default value configured in {m}']};
+const SAMPLE_COLS=['Tracking ID','Creation Date/Time','Defect raised by','Defect Description','Company','Severity','Defect Ageing','Status','Assignment Date','Respond Date/Time','Immediate Resolution','Long Term Resolution','Resolution Date','Complexity','SLA Response','Resolution','Notes','Defect Type'];
+function genMonth(y,m,nRand,patterns,startId){
+  let seed=y*100+m;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
+  const pick=a=>a[Math.floor(rnd()*a.length)];
+  const wpick=(a,w)=>{let r=rnd()*w.reduce((x,y)=>x+y,0);for(let i=0;i<a.length;i++){r-=w[i];if(r<=0)return a[i]}return a[a.length-1]};
+  const last=new Date(y,m,0).getDate(),ext=new Date(y,m,1,8,0);
+  const RESP={'Sev1':1,'Sev2':2,'Sev3 High':4,'Sev3 Medium':8,'Sev4':24},RES={'Sev1':1,'Sev2':3,'Sev3 High':5,'Sev3 Medium':10,'Sev4':20};
+  const names=['Somchai P.','Napat K.','Pimchanok S.','Thanawat R.','Kanokwan T.','Arthit W.','Siriporn L.','Krit J.','Ploy N.','Wanida C.'];
+  const ents=['Entity A','Entity B','Entity C','Entity D','Entity E'],mods=['GL','AP','AR','Procurement','HR','Payroll','CRM','Treasury'];
+  const when=d=>{const dd=d||1+Math.floor(rnd()*last);return new Date(y,m-1,dd,pick([8,9,10,11,13,14,15,16,17,19]),pick([0,10,15,20,30,45]))};
+  const recs=[];
+  for(let i=0;i<nRand;i++){const t=pick(Object.keys(SAMPLE_TYPES));recs.push({c:when(),co:pick(ents),sev:wpick(LEVELS,[4,12,24,35,25]),t,desc:SAMPLE_TYPES[t][1].replace('{m}',pick(mods))})}
+  patterns.forEach(([co,t,desc,n,sevs,days])=>{for(let i=0;i<n;i++)recs.push({c:when(days?days[i]:0),co,sev:pick(sevs),t,desc})});
+  for(let i=0;i<6;i++){const t=pick(Object.keys(SAMPLE_TYPES));recs.push({c:new Date(ext-(35+Math.floor(rnd()*65))*864e5),co:pick(ents),sev:pick(['Sev3 High','Sev3 Medium','Sev4']),t,desc:SAMPLE_TYPES[t][1].replace('{m}',pick(mods)),force:'Assigned'})}
+  recs.sort((a,b)=>a.c-b.c);
+  return recs.map((r,i)=>{
+    const cx=rnd()<.3?'Complex':'Simple',lateR=rnd()<.06,resp=new Date(+r.c+RESP[r.sev]*(lateR?1.5+rnd():0.2+rnd()*0.7)*3600e3);
+    const st=r.force||wpick(['Closed','Assigned','Rejected'],[78,15,7]),tgt=RES[r.sev]*(cx==='Complex'?2:1);
+    let rd='',age,reso='',imm='',lt='';
+    if(st!=='Assigned'){const beyond=st==='Closed'&&rnd()<.15;let d=new Date(+r.c+tgt*(beyond?1.1+rnd()*1.4:0.05+rnd()*0.9)*864e5);if(d>ext)d=new Date(+ext-3600e3*5);
+      rd=new Date(d.getFullYear(),d.getMonth(),d.getDate());age=dayDiff(rd,r.c);reso=age>tgt?'Beyond SLA':'Within SLA';
+      imm=st==='Rejected'?'Not a defect - system working as designed':pick(['Workaround provided to user','Data corrected manually','Job rerun manually','Record reprocessed']);
+      lt=st==='Rejected'?'N/A':pick(['Code fix deployed','Change request raised','Problem ticket raised','Root cause analysis in progress',''])}
+    else{age=dayDiff(ext,r.c);reso=age>tgt?'Beyond SLA':''}
+    return [startId+i,r.c,pick(names),r.desc,r.co,r.sev,age,st,new Date(r.c.getFullYear(),r.c.getMonth(),r.c.getDate()),resp,imm,lt,rd,cx,lateR?'Beyond SLA':'Within SLA',reso,rnd()<.15?'Pending user confirmation':'',r.t]});
+}
+function sampleWB(rows,name){const ws=XLSX.utils.aoa_to_sheet([SAMPLE_COLS,...rows],{cellDates:true});const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Defects');return parseWB(wb,'Defects',name,0)}
+$('btnSample').onclick=()=>{
+  if(typeof XLSX==='undefined'){toast('โหลดไลบรารี SheetJS ไม่ได้');return}
+  const jun=genMonth(2026,6,108,[['Entity B','07','Interface file to bank not transferred',6,['Sev2','Sev3 High']],['Entity D','03','SSO login loop when opening Portal',4,['Sev3 High','Sev3 Medium']],['Entity A','11','Month-end closing report total mismatch',3,['Sev3 High'],[29,30,30]]],12001);
+  const jul=genMonth(2026,7,122,[['Entity B','07','Interface file to bank not transferred',5,['Sev2','Sev3 High']],['Entity D','03','SSO login loop when opening Portal',7,['Sev2','Sev3 High']],['Entity A','11','Month-end closing report total mismatch',3,['Sev3 High'],[29,30,31]],['Entity E','14','Payment batch timeout in Treasury',5,['Sev1','Sev2','Sev2']]],12001+jun.length);
+  jul.splice(21,0,[...jul[20]]);                               // duplicate ID
+  jul[40][12]=new Date(+jul[40][1]-2*864e5);jul[40][7]='Closed'; // resolved before created
+  jul[55][5]='';jul[70][5]='Sev 5';                             // missing / invalid severity
+  $('typeLabels').value=Object.entries(SAMPLE_TYPES).map(([k,v])=>`${k}=${v[0]}`).join('\n');
+  setFile('prev',sampleWB(jun,'SAMPLE_AMS_Defect_Report_2026-06.xlsx'));
+  setFile('cur',sampleWB(jul,'SAMPLE_AMS_Defect_Report_2026-07.xlsx'));
+  $('archerCount').value=jul.length-1;
+};
+
+/* ================= NORMALISE + VALIDATE ================= */
+function normRows(raw){
+  const M=S.map,tgt=$('slaT').value.split(',').map(Number);
+  return raw.map((r,i)=>{
+    const o={_row:i+2,id:String(r[M.id]??'').trim(),opened:toDate(r[M.opened]),sevRaw:r[M.sev],sev:sevOf(r[M.sev]),status:String(r[M.status]??'').trim(),
+      resolved:M.resolved?toDate(r[M.resolved]):null,app:M.app?String(r[M.app]).trim()||'(blank)':'(n/a)',cat:M.cat?typeCode(r[M.cat]):'',
+      desc:M.desc?String(r[M.desc]).trim():'',complexity:M.complexity?String(r[M.complexity]).trim():''};
+    o.state=stateOf(o.status);
+    const ag=M.ageing?r[M.ageing]:'';o.ageing=ag===''||ag==null||isNaN(+ag)?null:+ag;
+    o.ttrDays=o.opened&&o.resolved?(o.resolved-o.opened)/864e5:null;
+    o.respBreach=M.slaResp?slaFlag(r[M.slaResp],M.slaResp):null;
+    const f=M.slaRes?slaFlag(r[M.slaRes],M.slaRes):null;
+    if(f!=null)o.breach=f;else if(o.ttrDays!=null&&o.sev&&o.state!=='open'){const T=tgt[LEVELS.indexOf(o.sev)];o.breach=T?o.ttrDays>T:null}else o.breach=null;
+    return o});
+}
+function validate(R,ym,mm,archer){
+  const M=S.map,C=[],X=[],add=(st,title,detail)=>C.push({st,title,detail});
+  add(R.length?'pass':'fail','CP2 · File has data',`${fmt(R.length)} records อ่านได้จาก sheet`);
+  const noId=R.filter(r=>!r.id);noId.forEach(r=>X.push([r._row,r.id,'Missing Tracking ID']));
+  add(noId.length?'fail':'pass','CP3 · Tracking ID completeness',noId.length?`${noId.length} แถวไม่มี ID`:'ทุกแถวมี ID');
+  const seen={},dup=[];R.forEach(r=>{if(!r.id)return;if(seen[r.id]){dup.push(r);X.push([r._row,r.id,'Duplicate ID (first at row '+seen[r.id]+')'])}else seen[r.id]=r._row});
+  add(dup.length?'fail':'pass','CP4 · No duplicate tickets',dup.length?`${dup.length} ID ซ้ำ: ${[...new Set(dup.map(d=>d.id))].slice(0,5).join(', ')}`:'ไม่มี ID ซ้ำ');
+  const badD=R.filter(r=>!r.opened);badD.forEach(r=>X.push([r._row,r.id,'Creation date missing/invalid']));
+  add(badD.length?'fail':'pass','CP5 · Creation date valid',badD.length?`${badD.length} แถววันที่ว่าง/อ่านไม่ได้`:'วันที่อ่านได้ทุกแถว');
+  if(ym){const out=R.filter(r=>r.opened&&(r.opened.getFullYear()!==ym||r.opened.getMonth()+1!==mm));out.forEach(r=>X.push([r._row,r.id,'Created outside reporting month ('+r.state+')']));
+    const openOut=out.filter(r=>r.state==='open').length;
+    add(out.length?'warn':'pass','CP6 · Records within reporting period',out.length?`${out.length} แถวสร้างนอกเดือน ${ym}-${String(mm).padStart(2,'0')} (${openOut} ยัง open = carry-over backlog) ตรวจว่าตั้งใจให้อยู่ใน report`:'ทุกแถวอยู่ในเดือนที่เลือก')}
+  const badS=R.filter(r=>!r.sev);badS.forEach(r=>X.push([r._row,r.id,'Severity not in allowed list: "'+r.sevRaw+'"']));
+  add(badS.length?'warn':'pass','CP7 · Severity in allowed list',badS.length?`${badS.length} แถวไม่อยู่ใน ${LEVELS.join(' / ')} เช่น "${esc(badS[0].sevRaw)||'(blank)'}"`:'ทุกค่าอยู่ใน '+LEVELS.join(' / '));
+  if(M.resolved){
+    const neg=R.filter(r=>r.ttrDays!=null&&dayDiff(r.resolved,r.opened)<0);neg.forEach(r=>X.push([r._row,r.id,'Resolution date before creation date']));
+    add(neg.length?'fail':'pass','CP8 · Resolution date ≥ creation date',neg.length?`${neg.length} แถว resolved ก่อนสร้าง`:'ลำดับเวลาถูกต้อง');
+    const nr=R.filter(r=>r.state!=='open'&&!r.resolved);nr.forEach(r=>X.push([r._row,r.id,'Closed/Rejected without resolution date']));
+    add(nr.length?'warn':'pass','CP9 · Closed defects have resolution date',nr.length?`${nr.length} รายการปิดแล้วแต่ไม่มีวันที่`:'ครบ');
+    if(M.ageing){const mis=R.filter(r=>r.state!=='open'&&r.resolved&&r.opened&&r.ageing!=null&&Math.abs(r.ageing-dayDiff(r.resolved,r.opened))>1);
+      mis.forEach(r=>X.push([r._row,r.id,`Defect Ageing ${r.ageing} ≠ resolution − creation (${dayDiff(r.resolved,r.opened)})`]));
+      add(mis.length?'warn':'pass','CP10 · Defect Ageing ตรงกับวันที่จริง',mis.length?`${mis.length} แถว ageing ไม่ตรงกับ Resolution − Creation date`:'Ageing คำนวณถูกต้องทุกแถว (ปิดแล้ว)')}
+  }
+  if(archer!==undefined){
+    if(archer===''){add('pend','CP11 · Tie-out กับ Archer','กรอกจำนวน record ที่เห็นใน Archer เพื่อ reconcile')}
+    else{const uniq=new Set(R.map(r=>r.id).filter(Boolean)).size,d=uniq-Number(archer);
+      add(d===0?'pass':'fail','CP11 · Tie-out กับ Archer',(d===0?`ตรงกัน: unique ID ${fmt(uniq)} = Archer ${fmt(+archer)}`:`ไม่ตรง: unique ID ${fmt(uniq)} vs Archer ${fmt(+archer)} (ต่าง ${d>0?'+':''}${d})`)+` · แถวในไฟล์ ${fmt(R.length)}`)}}
+  return {C,X};
+}
+$('btnRun').onclick=run;
+function run(){
+  const miss=FIELDS.filter(f=>f.req&&!S.map[f.key]).map(f=>f.label);
+  const cp1={st:miss.length?'fail':'pass',title:'CP1 · Required columns present',detail:miss.length?'ขาด: '+miss.join(', '):'ครบทุก column ที่จำเป็น'};
+  if(miss.length){S.checks=[cp1];renderChecks();return}
+  S.types={};$('typeLabels').value.split('\n').forEach(l=>{const m=l.match(/^\s*([^=:]+?)\s*[=:]\s*(.+)$/);if(m)S.types[typeCode(m[1])]=m[2].trim()});
+  const [ym,mm]=($('month').value||'').split('-').map(Number);
+  S.rows=normRows(S.cur.raw);const v=validate(S.rows,ym,mm,$('archerCount').value);
+  S.checks=[cp1,...v.C];S.exceptions=v.X;renderChecks();
+  S.mp=null;S.prevChecks=null;$('prevVal').classList.add('hidden');
+  if(S.prev){
+    const missP=Object.values(S.map).filter(h=>h&&!S.prev.headers.includes(h));
+    if(missP.length){$('prevVal').classList.remove('hidden');$('prevVal').innerHTML=`⚠️ ไฟล์เดือนก่อนไม่มี column: ${esc(missP.join(', '))} — ข้าม MoM`}
+    else{S.prevRows=normRows(S.prev.raw);const pm=modeMonth(S.prev.raw,S.map.opened);const [py,pmo]=pm.split('-').map(Number);
+      const pv=validate(S.prevRows,py,pmo,undefined);S.prevChecks=pv.C;
+      const f=pv.C.filter(c=>c.st==='fail').length,w=pv.C.filter(c=>c.st==='warn').length;
+      $('prevVal').classList.remove('hidden');$('prevVal').innerHTML=`<b>Previous month (${monLabel(pm)}):</b> ${esc(S.prev.fileName)} · ${fmt(S.prevRows.length)} rows · control points ${pv.C.length-f-w} pass / ${w} warn / ${f} fail`;
+      S.mp=compute(S.prevRows,py,pmo);S.mp.period=pm}}
+  S.m=compute(S.rows,ym,mm);S.m.period=$('month').value;
+  if(S.mp)momRecurring();
+  renderDash();setStep(3);['secDash','secAI','secSign'].forEach(s=>$(s).classList.remove('hidden'));
+  renderEvidence();buildPrompt();setTimeout(()=>$('secDash').scrollIntoView({behavior:'smooth'}),150);
+}
+function renderChecks(){
+  const ic={pass:'✓',warn:'!',fail:'✕',pend:'…'};
+  $('checks').innerHTML=S.checks.map(c=>`<div class="chk ${c.st}"><span class="ic">${ic[c.st]}</span><div><div>${c.title}</div><div class="d">${c.detail}</div></div><span class="badge ${c.st==='pass'?'ok':c.st==='fail'?'bad':'mid'}">${c.st.toUpperCase()}</span></div>`).join('');
+  const f=S.checks.filter(c=>c.st==='fail').length,w=S.checks.filter(c=>c.st==='warn').length;
+  $('valBadge').innerHTML=f?`<span class="badge bad">✕ ${f} fail · ${w} warning — report = DRAFT</span>`:w?`<span class="badge mid">! ${w} warning — review ก่อนส่ง</span>`:`<span class="badge ok">✓ All control points passed</span>`;
+}
+$('btnLog').onclick=()=>{
+  if(!S.exceptions.length){toast('ยังไม่มี exception (กด Validate ก่อน)');return}
+  copy('Row,Tracking ID,Issue\n'+S.exceptions.map(e=>e.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n'),'Copy exception log แล้ว — วางใน Excel ได้เลย');
+};
+function copy(t,msg){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(msg)).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast(msg)}catch(e){toast('Copy ไม่ได้ — copy จากกล่องเอง')}a.remove()})}
+
+/* ================= METRICS ================= */
+function compute(rows,ym,mm){
+  const R=rows.filter(r=>r.id),thr=+$('recThr').value||3,mode=$('recKey').value;
+  const end=ym?new Date(ym,mm,1,8,0):new Date(),asOf=new Date(Math.min(end,new Date()));
+  const m={total:R.length};
+  m.open=R.filter(r=>r.state==='open').length;m.closed=R.filter(r=>r.state==='closed').length;m.rejected=R.filter(r=>r.state==='rejected').length;
+  m.rejectedPct=m.total?+(100*m.rejected/m.total).toFixed(1):0;
+  m.bySeverity={};[...LEVELS,'Unknown'].forEach(p=>m.bySeverity[p]=0);R.forEach(r=>m.bySeverity[r.sev||'Unknown']++);if(!m.bySeverity.Unknown)delete m.bySeverity.Unknown;
+  m.sev1=m.bySeverity.Sev1;m.sev12=m.bySeverity.Sev1+m.bySeverity.Sev2;
+  const ev=R.filter(r=>r.breach!=null);m.resSlaEvaluated=ev.length;m.resSlaBreaches=ev.filter(r=>r.breach).length;
+  m.resSlaMetPct=ev.length?+(100*(ev.length-m.resSlaBreaches)/ev.length).toFixed(1):null;
+  const rv=R.filter(r=>r.respBreach!=null);m.respSlaEvaluated=rv.length;m.respSlaBreaches=rv.filter(r=>r.respBreach).length;
+  m.respSlaMetPct=rv.length?+(100*(rv.length-m.respSlaBreaches)/rv.length).toFixed(1):null;
+  const t=R.filter(r=>r.state==='closed'&&r.ttrDays!=null&&r.ttrDays>=0).map(r=>r.ttrDays).sort((a,b)=>a-b);
+  m.mttrDays=t.length?+(t.reduce((a,b)=>a+b,0)/t.length).toFixed(1):null;m.medianTtrDays=t.length?+t[Math.floor(t.length/2)].toFixed(1):null;
+  m.mttrBySeverityDays={};LEVELS.forEach(p=>{const x=R.filter(r=>r.sev===p&&r.state==='closed'&&r.ttrDays!=null&&r.ttrDays>=0).map(r=>r.ttrDays);if(x.length)m.mttrBySeverityDays[p]=+(x.reduce((a,b)=>a+b,0)/x.length).toFixed(1)});
+  const cnt=k=>{const o={};R.forEach(r=>{const v=r[k]||'(blank)';o[v]=(o[v]||0)+1});return Object.entries(o).sort((a,b)=>b[1]-a[1])};
+  m.byCompany=cnt('app').map(([name,count])=>({name,count,pct:+(100*count/m.total).toFixed(1),sev12:R.filter(r=>r.app===name&&(r.sev==='Sev1'||r.sev==='Sev2')).length}));
+  m.byType=S.map.cat?cnt('cat').map(([code,count])=>({code,name:S.types[code]||'',count,pct:+(100*count/m.total).toFixed(1)})):[];
+  if(S.map.complexity){m.complexity={};R.forEach(r=>{const k=r.complexity||'(blank)';m.complexity[k]=(m.complexity[k]||0)+1})}
+  const daily={};if(ym){for(let d=1;d<=new Date(ym,mm,0).getDate();d++)daily[d]=0}
+  R.forEach(r=>{if(r.opened&&(!ym||(r.opened.getFullYear()===ym&&r.opened.getMonth()+1===mm))){const d=r.opened.getDate();daily[d]=(daily[d]||0)+1}});m.daily=daily;
+  const pk=Object.entries(daily).sort((a,b)=>b[1]-a[1])[0];m.peakDay=pk&&ym?{date:`${ym}-${String(mm).padStart(2,'0')}-${String(pk[0]).padStart(2,'0')}`,count:pk[1]}:null;
+  const ag={'0-7':0,'8-30':0,'31-60':0,'61-90':0,'>90':0};
+  R.filter(r=>r.state==='open').forEach(r=>{const d=r.ageing!=null?r.ageing:r.opened?dayDiff(asOf,r.opened):null;if(d==null)return;ag[d<=7?'0-7':d<=30?'8-30':d<=60?'31-60':d<=90?'61-90':'>90']++});
+  m.openAgingDays=ag;m.backlogOver30=ag['31-60']+ag['61-90']+ag['>90'];
+  // recurring
+  const nd=d=>norm(d).replace(/[0-9]+/g,'#').replace(/[^\p{L}# ]/gu,'').split(' ').slice(0,6).join(' ');
+  const g={};R.forEach(r=>{const parts=[];if(S.map.app)parts.push(r.app);if(mode!=='ad'&&r.cat)parts.push(r.cat);if(mode!=='ac'&&r.desc)parts.push(nd(r.desc));
+    if(parts.length<2)return;const key=parts.join(' | ');
+    (g[key]=g[key]||{key,app:r.app,cat:r.cat,count:0,ids:[],sev12:0,open:0,descs:{}});const x=g[key];
+    x.count++;x.ids.push(r.id);if(r.sev==='Sev1'||r.sev==='Sev2')x.sev12++;if(r.state==='open')x.open++;if(r.desc)x.descs[r.desc]=(x.descs[r.desc]||0)+1});
+  m.groupCounts=Object.fromEntries(Object.values(g).map(x=>[x.key,x.count]));
+  m.recurring=Object.values(g).filter(x=>x.count>=thr).sort((a,b)=>b.count-a.count||b.sev12-a.sev12).map(x=>({...x,topDesc:Object.entries(x.descs).sort((a,b)=>b[1]-a[1]).slice(0,3).map(d=>d[0])}));
+  m.recurringGroups=m.recurring.length;m.recurringDefects=m.recurring.reduce((a,b)=>a+b.count,0);
+  m.recurringPct=m.total?+(100*m.recurringDefects/m.total).toFixed(1):0;m.threshold=thr;
+  return m;
+}
+function momRecurring(){
+  const m=S.m,p=S.mp;
+  m.recurring.forEach(r=>{r.prev=p.groupCounts[r.key]||0;r.trend=r.prev===0?'New':r.count>r.prev?'Worsening':r.count<r.prev?'Improving':'Persistent'});
+  m.recurringGone=p.recurring.filter(r=>!m.recurring.find(x=>x.key===r.key)).map(r=>({key:r.key,app:r.app,cat:r.cat,prev:r.count,now:m.groupCounts[r.key]||0}));
+}
+
+/* ================= DASHBOARD ================= */
+function delta(cur,prev,goodUp,suffix='',dec=0){
+  if(prev==null||cur==null||!S.mp)return'';const d=+(cur-prev).toFixed(dec);
+  if(d===0)return`<span class="dl flat">= vs ${monLabel(S.mp.period)}</span>`;
+  const good=goodUp?d>0:d<0;return`<span class="dl ${good?'good':'bad'}">${d>0?'▲':'▼'} ${fmt(Math.abs(d),dec)}${suffix} vs ${monLabel(S.mp.period)}</span>`;
+}
+function renderDash(){
+  const m=S.m,p=S.mp||{},fails=S.checks.filter(c=>c.st==='fail').length;
+  const mon=monLabel($('month').value);
+  $('dashTitle').textContent='Executive dashboard · '+mon;$('heroSub').textContent=`Reporting period: ${mon} · Source: ${S.cur.fileName}${S.mp?` · compared with ${monLabel(S.mp.period)}`:''}`;
+  $('dashSub').textContent=`Generated ${new Date().toLocaleString('en-GB')} · ${fmt(m.total)} defects`;
+  $('secDash').classList.toggle('draft',!!fails);$('certBadge').innerHTML=fails?'':'<span class="badge ok">✓ Data validated</span>';
+  const K=[
+    ['Total defects',fmt(m.total),`${fmt(m.closed)} closed · ${fmt(m.open)} open · ${fmt(m.rejected)} rejected`,'#4F46E5',delta(m.total,p.total,false)],
+    ['Sev1 + Sev2',fmt(m.sev12),`Sev1 = ${fmt(m.sev1)} · ${fmt(m.total?100*m.sev12/m.total:0,1)}% of volume`,'#E11D48',delta(m.sev12,p.sev12,false)],
+    ['Resolution SLA met',m.resSlaMetPct==null?'–':m.resSlaMetPct+'%',m.resSlaEvaluated?`${fmt(m.resSlaBreaches)} beyond SLA of ${fmt(m.resSlaEvaluated)}`:'map SLA column',m.resSlaMetPct!=null&&m.resSlaMetPct<95?'#F59E0B':'#16A34A',delta(m.resSlaMetPct,p.resSlaMetPct,true,' pts',1)],
+    ['Response SLA met',m.respSlaMetPct==null?'–':m.respSlaMetPct+'%',m.respSlaEvaluated?`${fmt(m.respSlaBreaches)} beyond SLA`:'map SLA Response',m.respSlaMetPct!=null&&m.respSlaMetPct<95?'#F59E0B':'#16A34A',delta(m.respSlaMetPct,p.respSlaMetPct,true,' pts',1)],
+    ['MTTR (closed)',m.mttrDays==null?'–':fmt(m.mttrDays,1)+' d',m.medianTtrDays!=null?`median ${fmt(m.medianTtrDays,1)} d`:'','#0EA5A4',delta(m.mttrDays,p.mttrDays,false,' d',1)],
+    ['Recurring defects',fmt(m.recurringDefects),`${m.recurringGroups} patterns · ${m.recurringPct}% of volume`,'#7C3AED',delta(m.recurringDefects,p.recurringDefects,false)],
+    ['Backlog > 30 days',fmt(m.backlogOver30),`of ${fmt(m.open)} open defects`,m.backlogOver30?'#F59E0B':'#16A34A',delta(m.backlogOver30,p.backlogOver30,false)]];
+  $('kpis').innerHTML=K.map(k=>`<div class="kpi" style="--c:${k[3]}"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="s">${k[2]}</div>${k[4]}</div>`).join('');
+  drawCharts();renderRecurring();renderAutoIns();
+}
+function drawCharts(){
+  if(typeof Chart==='undefined')return;const m=S.m,p=S.mp;
+  Chart.defaults.font.family='"IBM Plex Sans Thai",sans-serif';Chart.defaults.color='#64748B';
+  Object.values(S.charts).forEach(c=>c.destroy());S.charts={};
+  const grid={color:'#F1F5F9'},noGrid={display:false},curL=monLabel(m.period),prevL=p?monLabel(p.period):'';
+  const days=Object.keys(m.daily);
+  const ds=[{label:curL,data:Object.values(m.daily),borderColor:'#4F46E5',backgroundColor:'#4F46E522',fill:true,tension:.35,pointRadius:2}];
+  if(p)ds.push({label:prevL,data:days.map(d=>p.daily[d]??null),borderColor:'#94A3B8',borderDash:[5,4],fill:false,tension:.35,pointRadius:0});
+  $('dailyNote').textContent=p?`(เส้นประ = ${prevL})`:'';
+  S.charts.d=new Chart($('cDaily'),{type:'line',data:{labels:days,datasets:ds},options:{maintainAspectRatio:false,plugins:{legend:{display:!!p,position:'bottom'}},scales:{x:{grid:noGrid},y:{beginAtZero:true,grid}}}});
+  const sk=Object.keys(m.bySeverity);
+  S.charts.s=new Chart($('cSev'),{type:'doughnut',data:{labels:sk,datasets:[{data:sk.map(k=>m.bySeverity[k]),backgroundColor:sk.map(k=>SCOL[k]),borderWidth:2,borderColor:'#fff'}]},options:{maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'right'}}}});
+  const co=m.byCompany.slice(0,8);const coDs=[{label:curL,data:co.map(c=>c.count),backgroundColor:'#4F46E5',borderRadius:6}];
+  if(p)coDs.push({label:prevL,data:co.map(c=>(p.byCompany.find(x=>x.name===c.name)||{}).count||0),backgroundColor:'#CBD5E1',borderRadius:6});
+  S.charts.c=new Chart($('cCo'),{type:'bar',data:{labels:co.map(c=>c.name),datasets:coDs},options:{maintainAspectRatio:false,plugins:{legend:{display:!!p,position:'bottom'}},scales:{y:{beginAtZero:true,grid},x:{grid:noGrid}}}});
+  const ty=m.byType.slice(0,10);
+  S.charts.t=new Chart($('cType'),{type:'bar',data:{labels:ty.map(t=>typeName(t.code)),datasets:[{data:ty.map(t=>t.count),backgroundColor:ty.map((t,i)=>i<3?'#7C3AED':'#C4B5FD'),borderRadius:6}]},options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,grid},y:{grid:noGrid,ticks:{font:{size:11}}}}}});
+  if(p){$('momTitle').textContent=`Severity: ${curL} vs ${prevL}`;
+    S.charts.m=new Chart($('cMom'),{type:'bar',data:{labels:LEVELS,datasets:[{label:prevL,data:LEVELS.map(l=>p.bySeverity[l]||0),backgroundColor:'#CBD5E1',borderRadius:6},{label:curL,data:LEVELS.map(l=>m.bySeverity[l]||0),backgroundColor:LEVELS.map(l=>SCOL[l]),borderRadius:6}]},options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom'}},scales:{y:{beginAtZero:true,grid},x:{grid:noGrid}}}})}
+  else{$('momTitle').textContent='Status';const st={Closed:m.closed,Open:m.open,Rejected:m.rejected};
+    S.charts.m=new Chart($('cMom'),{type:'bar',data:{labels:Object.keys(st),datasets:[{data:Object.values(st),backgroundColor:['#16A34A','#F59E0B','#94A3B8'],borderRadius:6}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,grid},x:{grid:noGrid}}}})}
+  S.charts.a=new Chart($('cAge'),{type:'bar',data:{labels:Object.keys(m.openAgingDays),datasets:[{data:Object.values(m.openAgingDays),backgroundColor:['#0EA5A4','#4F46E5','#F59E0B','#F97316','#E11D48'],borderRadius:6}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0},grid},x:{grid:noGrid}}}});
+}
+const TCOL={New:'#E11D48',Worsening:'#F59E0B',Persistent:'#4F46E5',Improving:'#16A34A'};
+function renderRecurring(){
+  const m=S.m,mom=!!S.mp;
+  $('recPill').textContent=`${m.recurringGroups} patterns · threshold ≥ ${m.threshold}`;
+  $('recTable').innerHTML=m.recurring.length?`<table><tr><th>#</th><th>Company</th><th>Defect type</th><th>Pattern</th><th>Count</th>${mom?'<th>Prev</th><th>Trend</th>':''}<th>Sev1/2</th><th>Open</th><th>Tracking IDs</th></tr>${m.recurring.slice(0,12).map((r,i)=>`<tr><td>${i+1}</td><td><b>${esc(r.app)}</b></td><td>${esc(typeName(r.cat))}</td><td>${esc(r.topDesc[0]||'')}</td><td><span class="pill">${r.count}</span></td>${mom?`<td>${r.prev}</td><td><span class="pill" style="background:${TCOL[r.trend]}1f;color:${TCOL[r.trend]}">${r.trend}</span></td>`:''}<td>${r.sev12}</td><td>${r.open}</td><td class="mono" style="font-size:11px;color:#64748B">${esc(r.ids.slice(0,4).join(', '))}${r.ids.length>4?' …':''}</td></tr>`).join('')}</table>`:'<p class="sub">ไม่พบ pattern ที่เกิดซ้ำถึง threshold</p>';
+  $('recGone').innerHTML=mom&&m.recurringGone.length?'✅ ลดลงจนไม่ถึง threshold แล้ว: '+m.recurringGone.map(r=>`${esc(r.app)} · ${esc(typeName(r.cat))} (${r.prev} → ${r.now})`).join(' · '):'';
+}
+function renderAutoIns(){
+  const m=S.m,p=S.mp,I=[];
+  if(p){const d=m.total-p.total,pc=p.total?+(100*d/p.total).toFixed(1):0;I.push([Math.abs(pc)>=15?'Medium':'Low',`Volume ${d>=0?'up':'down'} ${Math.abs(pc)}% MoM`,`${fmt(m.total)} defects เทียบกับ ${fmt(p.total)} ใน ${monLabel(p.period)} (${d>=0?'+':''}${d})`])}
+  if(m.sev1)I.push(['High',`${m.sev1} Sev1 defect${m.sev1>1?'s':''}`,`${m.mttrBySeverityDays.Sev1!=null?`MTTR Sev1 ${m.mttrBySeverityDays.Sev1} d · `:''}ควรมี post-incident review ทุกตัว${p?` (เดือนก่อน ${p.sev1})`:''}`]);
+  if(m.resSlaMetPct!=null)I.push([m.resSlaMetPct<90?'High':m.resSlaMetPct<95?'Medium':'Low',`Resolution SLA met ${m.resSlaMetPct}%`,`${m.resSlaMetPct<95?'ต่ำกว่าเป้า 95%':'ผ่านเป้า 95%'} · ${m.resSlaBreaches} beyond SLA${p&&p.resSlaMetPct!=null?` · เดือนก่อน ${p.resSlaMetPct}%`:''}`]);
+  if(m.respSlaMetPct!=null&&m.respSlaMetPct<98)I.push([m.respSlaMetPct<95?'Medium':'Low',`Response SLA met ${m.respSlaMetPct}%`,`${m.respSlaBreaches} defect ตอบกลับเกินเวลา`]);
+  if(p){const nw=m.recurring.filter(r=>r.trend==='New'),wr=m.recurring.filter(r=>r.trend==='Worsening');
+    if(nw.length)I.push(['High',`${nw.length} new recurring pattern${nw.length>1?'s':''}`,nw.slice(0,3).map(r=>`${r.app} · ${typeName(r.cat)} (${r.count}x)`).join(' · ')+' → ไม่เคยเกิดซ้ำในเดือนก่อน']);
+    if(wr.length)I.push(['High',`${wr.length} recurring pattern${wr.length>1?'s':''} worsening`,wr.slice(0,3).map(r=>`${r.app} · ${typeName(r.cat)} ${r.prev}→${r.count}`).join(' · ')+' → เสนอเปิด Problem ticket'])}
+  else if(m.recurring[0]){const r=m.recurring[0];I.push([r.count>=5?'High':'Medium',`Top recurring: ${r.app}`,`${typeName(r.cat)} "${r.topDesc[0]||''}" เกิดซ้ำ ${r.count} ครั้ง → เสนอเปิด Problem ticket`])}
+  if(m.recurringGroups)I.push(['Medium',`${m.recurringDefects} defects are repeats`,`${m.recurringPct}% ของ volume มาจาก ${m.recurringGroups} pattern`]);
+  if(m.byCompany[0])I.push([m.byCompany[0].pct>30?'Medium':'Low',`Concentration: ${m.byCompany[0].name}`,`${m.byCompany[0].count} defects (${m.byCompany[0].pct}%) · Sev1/2 = ${m.byCompany[0].sev12}`]);
+  if(m.byType[0])I.push(['Low',`Top defect type: ${typeName(m.byType[0].code)}`,`${m.byType[0].count} defects (${m.byType[0].pct}%)`]);
+  if(m.rejectedPct>=8)I.push(['Medium',`Rejected rate ${m.rejectedPct}%`,`${m.rejected} defect ถูก reject → อาจต้อง train user เรื่องการ raise defect`]);
+  if(m.backlogOver30)I.push(['Medium',`${m.backlogOver30} open defects aged > 30 days`,'Aged backlog เสี่ยง SLA ควรทำ backlog clean-up']);
+  const c={High:'#E11D48',Medium:'#F59E0B',Low:'#0EA5A4'};
+  $('autoIns').innerHTML=I.map(i=>`<div class="insc" style="--c:${c[i[0]]}"><div class="sev">${i[0]}</div><div class="t">${esc(i[1])}</div><div class="d">${esc(i[2])}</div></div>`).join('');
+}
+
+/* ================= AI ================= */
+['lang','mask','inclDesc'].forEach(id=>$(id).onchange=buildPrompt);
+function buildPrompt(){
+  if(!S.m)return;const m=S.m,p=S.mp,mask=$('mask').checked,A={};let ai=0;
+  const al=n=>{if(!mask||!n)return n;if(!A[n])A[n]=`ENT-${String(++ai).padStart(2,'0')}`;return A[n]};
+  const tn=c=>S.types[c]?`${c} ${S.types[c]}`:c;
+  const core=x=>({total_defects:x.total,open:x.open,closed:x.closed,rejected:x.rejected,by_severity:x.bySeverity,
+    resolution_sla:{met_pct:x.resSlaMetPct,beyond_sla:x.resSlaBreaches,evaluated:x.resSlaEvaluated,target_pct:95},
+    response_sla:{met_pct:x.respSlaMetPct,beyond_sla:x.respSlaBreaches,evaluated:x.respSlaEvaluated},
+    mttr_days:x.mttrDays,median_ttr_days:x.medianTtrDays,recurring_defects:x.recurringDefects,recurring_patterns:x.recurringGroups,backlog_over_30_days:x.backlogOver30});
+  const sum={reporting_period:m.period,...core(m),mttr_by_severity_days:m.mttrBySeverityDays,rejected_pct:m.rejectedPct,complexity:m.complexity,
+    by_company:m.byCompany.slice(0,10).map(c=>({company:al(c.name),count:c.count,pct:c.pct,sev1_sev2:c.sev12,prev_month:p?((p.byCompany.find(x=>x.name===c.name)||{}).count||0):undefined})),
+    by_defect_type:m.byType.slice(0,15).map(t=>({type:tn(t.code),count:t.count,pct:t.pct})),
+    open_backlog_aging_days:m.openAgingDays,peak_day:m.peakDay,
+    recurring:{threshold:m.threshold,pct_of_volume:m.recurringPct,
+      top:m.recurring.slice(0,10).map(r=>{const o={company:al(r.app),defect_type:tn(r.cat),count:r.count,sev1_sev2:r.sev12,still_open:r.open};
+        if(p){o.prev_month_count=r.prev;o.change=r.count-r.prev;o.trend=r.trend}if($('inclDesc').checked)o.sample_descriptions=r.topDesc.map(d=>d.slice(0,80));return o}),
+      no_longer_recurring:p?m.recurringGone.map(r=>({company:al(r.app),defect_type:tn(r.cat),prev_month_count:r.prev,this_month_count:r.now})):undefined},
+    data_quality:S.checks.map(c=>({check:c.title,result:c.st}))};
+  if(p){sum.previous_month={period:p.period,...core(p)};
+    sum.month_over_month={total_change:m.total-p.total,total_change_pct:p.total?+(100*(m.total-p.total)/p.total).toFixed(1):null,sev1_sev2_change:m.sev12-p.sev12,
+      resolution_sla_change_pts:m.resSlaMetPct!=null&&p.resSlaMetPct!=null?+(m.resSlaMetPct-p.resSlaMetPct).toFixed(1):null,
+      mttr_change_days:m.mttrDays!=null&&p.mttrDays!=null?+(m.mttrDays-p.mttrDays).toFixed(1):null,recurring_change:m.recurringDefects-p.recurringDefects}}
+  S.alias=A;S.summary=JSON.parse(JSON.stringify(sum));
+  $('promptBox').value=`You are a senior IT Service Management consultant reviewing an Application Management Services (AMS) monthly defect report for a client steering committee.
+
+RULES
+- Use ONLY the figures in the DATA block. Do not invent or recalculate numbers. Quote figures exactly as given.
+- Names such as ENT-01 are masked company identifiers; keep them exactly as written.
+- If previous_month / month_over_month data is present, explain the trend versus last month.
+- Focus on: overall health, SLA performance, recurring defects (problem-management candidates, especially New/Worsening), concentration by company and defect type, backlog, and data-quality caveats.
+- Be specific and actionable; no generic advice.
+- Write in ${$('lang').value}.
+- Return ONLY valid JSON (no markdown) in exactly this shape:
+{"executive_summary":"3-4 sentences","key_findings":[{"title":"","detail":"","severity":"High|Medium|Low"}],"recurring_analysis":[{"pattern":"","likely_root_cause":"","recommended_action":""}],"risks":[""],"recommendations":[{"action":"","owner":"","priority":"High|Medium|Low","timeline":""}]}
+
+DATA
+${JSON.stringify(S.summary,null,1)}`;
+}
+$('btnPrompt').onclick=()=>{buildPrompt();copy($('promptBox').value,'Copy prompt แล้ว → วางใน Copilot');setStep(4)};
+
+function allowedNums(o,set=new Set()){if(typeof o==='number'){set.add(o)}else if(o&&typeof o==='object')Object.values(o).forEach(v=>allowedNums(v,set));else if(typeof o==='string'){(o.match(/\d+(\.\d+)?/g)||[]).forEach(n=>set.add(+n))}return set}
+function verifyText(txt,allowed,stat){
+  return esc(txt).replace(/(?<![A-Za-z0-9\-\.])(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?(\s?%)?/g,(all,int,dec)=>{
+    const n=parseFloat(int.replace(/,/g,'')+(dec||''));
+    if(n<=5&&!dec&&!/%/.test(all))return all;if(n>=2000&&n<=2100)return all;
+    const ok=[...allowed].some(a=>Math.abs(Math.abs(a)-n)<=Math.max(0.15,Math.abs(a)*0.005));
+    ok?stat.ok++:stat.bad++;
+    return ok?`<mark class="ver">${all}</mark>`:`<mark class="unv" title="ไม่พบตัวเลขนี้ในข้อมูล — ตรวจก่อนใช้">${all}</mark>`});
+}
+function unalias(s){let t=String(s??'');for(const [real,a] of Object.entries(S.alias||{}))t=t.split(a).join(real);return t}
+$('btnRender').onclick=()=>{const raw=$('aiIn').value.trim();if(!raw){toast('วางคำตอบจาก Copilot ก่อน');return}renderAI(raw,'Microsoft Copilot (manual)')};
+function renderAI(raw,src){
+  let j=null;try{const s=raw.replace(/```(json)?/gi,'');j=JSON.parse(s.slice(s.indexOf('{'),s.lastIndexOf('}')+1))}catch(e){}
+  const allowed=allowedNums(S.summary),st={ok:0,bad:0},V=t=>verifyText(unalias(t),allowed,st),sc={High:'#E11D48',Medium:'#F59E0B',Low:'#0EA5A4'};
+  let h='';
+  if(j){
+    if(j.executive_summary)h+=`<div class="exec">${V(j.executive_summary)}</div>`;
+    if(j.key_findings?.length)h+=`<h3 style="margin:18px 0 10px;font-size:15px">Key findings</h3><div class="ins">${j.key_findings.map(f=>`<div class="insc" style="--c:${sc[f.severity]||'#4F46E5'}"><div class="sev">${esc(f.severity||'')}</div><div class="t">${V(f.title)}</div><div class="d">${V(f.detail)}</div></div>`).join('')}</div>`;
+    if(j.recurring_analysis?.length)h+=`<h3 style="margin:18px 0 10px;font-size:15px">Recurring defect analysis</h3><table><tr><th>Pattern</th><th>Likely root cause</th><th>Recommended action</th></tr>${j.recurring_analysis.map(r=>`<tr><td><b>${V(r.pattern)}</b></td><td>${V(r.likely_root_cause)}</td><td>${V(r.recommended_action)}</td></tr>`).join('')}</table>`;
+    if(j.risks?.length)h+=`<h3 style="margin:18px 0 10px;font-size:15px">Risks</h3><ul>${j.risks.map(r=>`<li>${V(r)}</li>`).join('')}</ul>`;
+    if(j.recommendations?.length)h+=`<h3 style="margin:18px 0 10px;font-size:15px">Recommendations</h3><table><tr><th>Action</th><th>Owner</th><th>Priority</th><th>Timeline</th></tr>${j.recommendations.map(r=>`<tr><td>${V(r.action)}</td><td>${V(r.owner)}</td><td><span class="pill" style="background:${(sc[r.priority]||'#4F46E5')}22;color:${sc[r.priority]||'#4F46E5'}">${esc(r.priority||'')}</span></td><td>${V(r.timeline)}</td></tr>`).join('')}</table>`;
+  }else h=`<div class="note">อ่านเป็น JSON ไม่ได้ — แสดงเป็นข้อความแทน</div><div class="exec" style="white-space:pre-wrap;margin-top:8px">${V(raw)}</div>`;
+  h+=`<p class="sub" style="margin-top:12px">AI-generated by ${esc(src)} from validated summary data · <mark class="ver">green</mark> = matches source data · <mark class="unv">amber</mark> = not found in data, verify before use</p>`;
+  $('aiOut').innerHTML=h;
+  $('verBadge').innerHTML=st.bad?`<span class="badge mid">CP12 · AI number check: ${st.ok} verified · ${st.bad} unverified</span>`:`<span class="badge ok">CP12 · AI number check: all ${st.ok} figures verified ✓</span>`;
+  S.aiCheck=st;renderEvidence();setStep(4);
+}
+let PASS='';try{PASS=sessionStorage.getItem('ams_pass')||''}catch(e){}
+$('passcode').value=PASS;
+async function callAI(task,question){
+  buildPrompt();const pass=$('passcode').value;try{sessionStorage.setItem('ams_pass',pass)}catch(e){}
+  const res=await fetch('/api/insight',{method:'POST',headers:{'Content-Type':'application/json','x-passcode':pass},body:JSON.stringify({task,summary:S.summary,question,lang:$('lang').value})});
+  let j={};try{j=await res.json()}catch(e){throw new Error('API ไม่ตอบกลับ (เปิดจาก Vercel หรือยัง?)')}
+  if(!res.ok)throw new Error(j.error||('HTTP '+res.status));return j;
+}
+$('btnGen').onclick=async()=>{
+  const b=$('btnGen');b.disabled=true;$('genStatus').textContent='⏳ AI กำลังวิเคราะห์…';
+  try{const j=await callAI('insight');renderAI(j.text,j.provider);$('genStatus').textContent='✅ เสร็จแล้ว';$('manualBox').open=false;$('aiOut').scrollIntoView({behavior:'smooth'})}
+  catch(e){$('genStatus').textContent='⚠️ '+e.message+' — ใช้ Manual mode ด้านล่างแทนได้';$('manualBox').open=true}
+  finally{b.disabled=false}
+};
+const CHIPS=['Company ไหนน่าเป็นห่วงที่สุด เพราะอะไร?','Recurring ตัวไหนควรเปิด Problem ticket ก่อน?','เดือนนี้ดีขึ้นหรือแย่ลงกว่าเดือนก่อน?','สรุป 3 bullet สำหรับผู้บริหาร'];
+$('askChips').innerHTML=CHIPS.map(c=>`<button class="btn ghost" style="padding:5px 10px;font-size:12px;font-weight:500">${c}</button>`).join('');
+$('askChips').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('askQ').value=b.textContent;ask()});
+$('btnAsk').onclick=ask;$('askQ').onkeydown=e=>{if(e.key==='Enter')ask()};
+async function ask(){
+  const q=$('askQ').value.trim();if(!q)return;if(!S.m){toast('Validate ข้อมูลก่อน');return}
+  const el=document.createElement('div');
+  el.innerHTML=`<div style="background:var(--navy);color:#fff;padding:8px 12px;border-radius:12px 12px 2px 12px;max-width:80%;margin-left:auto;width:fit-content">${esc(q)}</div><div class="exec" style="margin-top:6px;font-size:14px">⏳ กำลังคิด…</div>`;
+  $('askLog').prepend(el);$('askQ').value='';
+  try{const j=await callAI('ask',q);const st={ok:0,bad:0};
+    el.lastElementChild.innerHTML=verifyText(unalias(j.text),allowedNums(S.summary),st).replace(/\n/g,'<br>')+`<div class="sub" style="margin:6px 0 0;font-size:11px">${esc(j.provider)} · ${st.ok} verified${st.bad?` · <b style="color:#B45309">${st.bad} unverified</b>`:''}</div>`}
+  catch(e){el.lastElementChild.innerHTML='⚠️ '+esc(e.message)}
+}
+
+/* ================= SIGN-OFF ================= */
+function renderEvidence(){
+  const f=S.checks.filter(c=>c.st==='fail').length,w=S.checks.filter(c=>c.st==='warn').length;
+  $('evidence').innerHTML=`<b>Source:</b> ${esc(S.cur.fileName)} · <b>Records:</b> ${fmt(S.rows.length)} · <b>Archer tie-out:</b> ${$('archerCount').value||'not provided'} · <b>Control points:</b> ${S.checks.length-f-w} pass / ${w} warn / ${f} fail${S.prev?` · <b>Comparison file:</b> ${esc(S.prev.fileName)}`:''}${S.aiCheck?` · <b>AI figures:</b> ${S.aiCheck.ok} verified / ${S.aiCheck.bad} unverified`:''} · <b>Generated:</b> ${new Date().toLocaleString('en-GB')}`;
+}
+$('revDate').valueAsDate=new Date();
+$('btnPrint').onclick=()=>{setStep(5);try{window.print()}catch(e){toast('หน้าต่างนี้บล็อกการพิมพ์ — เปิดจากไฟล์แล้วกด Ctrl+P')}};
+</script>
+</body>
+</html>
