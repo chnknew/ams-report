@@ -61,20 +61,34 @@ module.exports = async (req, res) => {
       text = j.choices?.[0]?.message?.content || '';
       provider = `Azure OpenAI (${process.env.AZURE_OPENAI_DEPLOYMENT})`;
     } else if (process.env.GEMINI_API_KEY) {
-      const model = process.env.GEMINI_MODEL || 'gemini-flash-latest';
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: SYSTEM }] },
-          contents: [{ role: 'user', parts: [{ text: user }] }],
-          generationConfig: { temperature: 0.3, ...(wantJson ? { responseMimeType: 'application/json' } : {}) },
-        }),
-      });
-      const j = await r.json();
-      if (!r.ok) throw new Error(j.error?.message || `Gemini HTTP ${r.status}`);
-      text = (j.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('');
-      provider = `Google Gemini (${model})`;
+      // Try the main model, then fallbacks; retry briefly when Google says the model is busy (429/500/503).
+      const models = [process.env.GEMINI_MODEL || 'gemini-flash-latest',
+        ...(process.env.GEMINI_FALLBACK_MODELS || 'gemini-flash-lite-latest').split(',').map((s) => s.trim()).filter(Boolean)];
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      let lastErr = 'Gemini error';
+      outer: for (const model of models) {
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: SYSTEM }] },
+              contents: [{ role: 'user', parts: [{ text: user }] }],
+              generationConfig: { temperature: 0.3, ...(wantJson ? { responseMimeType: 'application/json' } : {}) },
+            }),
+          });
+          const j = await r.json().catch(() => ({}));
+          if (r.ok) {
+            text = (j.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('');
+            provider = `Google Gemini (${model})`;
+            break outer;
+          }
+          lastErr = `${model}: ${j.error?.message || 'HTTP ' + r.status}`;
+          if (![429, 500, 503].includes(r.status)) break; // e.g. wrong model name → try next model
+          await sleep(1500 * (attempt + 1));
+        }
+      }
+      if (!text) throw new Error(lastErr);
     } else {
       return res.status(500).json({ error: 'ยังไม่ได้ตั้งค่า AI key บน Vercel (GEMINI_API_KEY หรือ AZURE_OPENAI_*)' });
     }
