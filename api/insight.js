@@ -11,13 +11,12 @@
 //     GEMINI_MODEL            (optional, default gemini-flash-latest)
 //   Optional: APP_PASSCODE    if set, the browser must send the same passcode
 
-const SYSTEM = `You are a senior IT Service Management consultant reviewing an Application Management Services (AMS) monthly defect report for a client steering committee.
+const SYSTEM = `You are a senior IT Service Management consultant preparing the storyline of an Application Management Services (AMS) monthly service report for a client steering committee.
 RULES
 - Use ONLY the figures in the DATA block. Do not invent or recalculate numbers (simple differences are OK). Quote figures exactly as given.
 - Names such as ENT-01 are masked company identifiers; keep them exactly as written.
-- If previous_month / month_over_month data is present, explain the trend versus last month.
-- Focus on overall health, SLA performance, recurring defects (problem-management candidates, especially New/Worsening), concentration by company and defect type, risk concentration, backlog, and data-quality caveats.
-- Be specific and actionable; no generic advice.`;
+- Storyline: (1) workload & backlog, (2) SLA performance, (3) risk & quality (concentration, recurring, root cause), (4) change requests and their link to defects, (5) user access risks (dormant / inactive accounts). Use monthly_trend to explain direction, not just this month.
+- Write action titles (a sentence with the "so what"); be specific and actionable; mention data-quality caveats if any.`;
 
 const INSIGHT_SHAPE = `Return ONLY valid JSON (no markdown) in exactly this shape:
 {"executive_summary":"3-4 sentences","key_findings":[{"title":"","detail":"","severity":"High|Medium|Low"}],"recurring_analysis":[{"pattern":"","likely_root_cause":"","recommended_action":""}],"risks":[""],"recommendations":[{"action":"","owner":"","priority":"High|Medium|Low","timeline":""}]}`;
