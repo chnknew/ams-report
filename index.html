@@ -869,7 +869,7 @@ function buildPrompt(){
   if(!S.R)return;const R=S.R,d=R.d,p=R.dp,c=R.c,l=R.l,mask=$('mask').checked,A={};let ai=0;
   const al=n=>{if(!mask||!n||n==='(blank)'||n==='(n/a)')return n;if(!A[n])A[n]=`ENT-${pad(++ai)}`;return A[n]};
   const tn=c=>S.types[c]?`${c} ${S.types[c]}`:c;
-  const sum={reporting_period:R.key,severity_names:SEVNAME,entity_view:S.ent||'All entities',
+  const sum={reporting_period:R.key,severity_names:SEVNAME,entity_view:S.ent?al(S.ent):'All entities',
     workload:{opening_backlog:d.hasHistory?d.opening:null,new_defects:d.new,total_workload:d.workload,closed:d.closed,rejected:d.rejected,carry_forward:d.cf,net_flow:d.hasHistory?d.netFlow:null,carry_forward_over_30_days:d.cfOver30,carry_forward_aging_days:d.cfAging,rejected_pct:d.rejectedPct},
     previous_month:p?{period:R.prev,opening_backlog:p.opening,new_defects:p.new,closed:p.closed,carry_forward:p.cf,sla_within_pct:p.slaPct,sev1_sev2_new:p.sev12}:undefined,
     monthly_trend:R.trend.map(t=>({month:t.key,new:t.new,closed:t.closed,carry_forward:t.cf,sla_within_pct:t.slaPct,major_cr:t.crMajor??undefined,change_related_defects:t.changeRelated})),
