@@ -813,12 +813,12 @@ function renderRQ(){
   const nw=d.recurring.filter(o=>o.trend==='New'||o.trend==='Worsening');if(nw.length)I.push(['High',`${nw.length} recurring patterns new/worsening`,nw.slice(0,3).map(o=>`${o.company} · ${typeName(o.type)} ${o.prev}→${o.n}`).join(' · ')+' → open a Problem ticket']);
   if(d.byCompany[0])I.push([d.byCompany[0].pct>30?'Medium':'Low',`Concentration: ${d.byCompany[0].name}`,`${d.byCompany[0].n} new defects (${d.byCompany[0].pct}%) · Sev1/2 = ${d.byCompany[0].sev12}`]);
   pane('rq','3 · Defect analysis','Where are issues concentrated, are they recurring, and why?',
-   `<div class="charts">${block(`Company × severity (workload ${mLabel(R.key)})`,'darker = more',t7,'c6')}${chart('cParetoType','Defect type Pareto (new defects)','bars = count · line = cumulative %','c6')}
-    ${chart('cRC','Root cause analysis','workload with root cause · bars = count · line = cumulative %','c6')}${chart('cCo','New defects by company',`top 10 + others${R.dp?` · vs ${mLabel(R.prev)}`:''}`,'c6')}
+   `<div class="charts">${block(`Number of total issues by company and severity${$('crExclude').checked?' (excl. CRs)':''} · ${mLabel(R.key)}`,'darker = more',t7,'c6')}${chart('cParetoType','Defect type Pareto (new defects)','bars = count · line = cumulative %','c6')}
+    ${chart('cRC',`Defect root cause analysis${$('crExclude').checked?' (excl. CRs)':''}`,'workload with root cause · bars = count · line = cumulative %','c6')}${chart('cCo','New defects by company',`top 10 + others${R.dp?` · vs ${mLabel(R.prev)}`:''}`,'c6')}
     ${block('Recurring defects',`same company / type / description ≥ ${d.thr} times in ${mLabel(R.key)}${mom?' · trend vs previous month':''}`,rec)}</div>
     <h3>⚡ Insights</h3>${insCards(I)}
-    <details class="grp" style="margin-top:14px"><summary>Detailed tables (as in the current Excel report) · workload ${mLong(R.key)} by status at month end</summary>
-    <div class="charts">${block('Company × issue status','',t4,'c6')}${block('Severity × issue status','',t5,'c6')}${block('Company × defect type (closed)','',t41,'c12')}${block('Company × severity (carry forward)','',t42,'c6')}${block('Defect type × issue status','',t6,'c6')}</div></details>`);
+    <details class="grp" style="margin-top:14px"><summary>Detailed tables (same as the current Excel report) · total issues = opening backlog + new issues in ${mLong(R.key)}, status at month end</summary>
+    <div class="charts">${block(`Number of total issues by company and issue status${$('crExclude').checked?' (excl. CRs)':''}`,'',t4,'c6')}${block(`Number of total issues by severity and issue status${$('crExclude').checked?' (excl. CRs)':''}`,'',t5,'c6')}${block(`Number of closed issues by company and defect type${$('crExclude').checked?' (excl. CRs)':''}`,'',t41,'c12')}${block(`Number of carry-forward issues by company and severity${$('crExclude').checked?' (excl. CRs)':''}`,'',t42,'c6')}${block(`Number of total issues by defect type and issue status${$('crExclude').checked?' (excl. CRs)':''}`,'',t6,'c6')}</div></details>`);
 }
 function renderCR(){
   const R=S.R,c=R.c,cp=R.cp,sp=S.crSplit,Q='How much enhancement work came in, and did it affect system stability?';
