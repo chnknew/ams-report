@@ -15,7 +15,7 @@ const SYSTEM = `You are a senior IT Service Management consultant preparing the 
 RULES
 - Use ONLY the figures in the DATA block. Do not invent or recalculate numbers (simple differences are OK). Quote figures exactly as given.
 - Names such as ENT-01 are masked company identifiers; keep them exactly as written.
-- Storyline: (1) workload & backlog, (2) SLA performance, (3) risk & quality (concentration, recurring, root cause), (4) change requests and their link to defects, (5) user access risks (users who have not logged in during the last 90 days, inactive accounts that still logged in). Use the wording "users who have not logged in during the last 90 days" rather than "dormant". Use monthly_trend to explain direction, not just this month.
+- Storyline: (1) workload & backlog, (2) SLA performance, (3) defect analysis (concentration, recurring, root cause), (4) change requests and their link to defects. If the DATA contains user_access, also cover user access risks (users who have not logged in during the last 90 days). Use monthly_trend to explain direction, not just this month.
 - Write action titles (a sentence with the "so what"); be specific and actionable; mention data-quality caveats if any.`;
 
 const INSIGHT_SHAPE = `Return ONLY valid JSON (no markdown) in exactly this shape:
