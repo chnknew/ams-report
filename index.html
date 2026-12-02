@@ -81,7 +81,7 @@ details.grp{background:#F8F8FD;border-radius:14px;padding:12px 16px;margin-top:1
 .ch h4{margin:0 0 2px;font-size:14px;font-weight:600;display:flex;align-items:flex-start;gap:8px;justify-content:space-between}.ib{flex:none;width:20px;height:20px;border-radius:50%;border:1px solid #C9C6F5;background:#F5F4FF;color:var(--accent);font:italic 700 12px/18px Georgia,serif;cursor:pointer;padding:0;text-align:center}.ib:hover{background:var(--accent);color:#fff}.srcl{font-size:10.5px;color:#8A8FA3;margin-top:8px;line-height:1.4}.srcl code,.dsec code{font-family:ui-monospace,Menlo,monospace;font-size:.95em;background:#F1F0FB;padding:0 4px;border-radius:4px;color:#3F3A8C}.modal{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:90;display:flex;align-items:center;justify-content:center;padding:16px}.modal.hidden{display:none}.mbox{background:#fff;border-radius:16px;max-width:640px;width:100%;max-height:85vh;overflow:auto;padding:22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.25);position:relative}.mbox h3{margin:0 30px 4px 0;font-size:17px}.dsec{margin-top:10px;font-size:13px}.dsec>b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:3px}.dsec ul{margin:0;padding-left:18px}.dsec li{margin:2px 0}.dsec p{margin:0}#defClose{position:absolute;top:12px;right:14px;border:0;background:none;font-size:22px;cursor:pointer;color:#64748B}.cnote{break-inside:avoid;border-top:1px solid #E5E7EB;padding:8px 0}.cnote h4{margin:4px 0}.kpihead{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);margin:0 0 6px}#calcNotes:empty{display:none}.ch .cap{font-size:11px;color:var(--muted);margin-bottom:10px}
 .ch .box{position:relative;height:240px}
 .c8{grid-column:span 8}.c4{grid-column:span 4}.c6{grid-column:span 6}.c12{grid-column:span 12}
-@media(max-width:1000px){.c8,.c4,.c6{grid-column:span 12!important}}
+@media screen and (max-width:1000px){.c8,.c4,.c6{grid-column:span 12!important}}
 @media(max-width:860px){.app{grid-template-columns:1fr;background:none}aside.side{position:static;height:auto;padding:16px}.stepper{flex-direction:row;flex-wrap:wrap}.side .foot{display:none}.wrap{padding:18px 14px}}
 table{width:100%;border-collapse:collapse;font-size:12.5px}
 th{text-align:left;font-size:11.5px;font-weight:600;color:var(--muted);padding:9px 10px;background:#F7F8FC}
@@ -121,14 +121,17 @@ mark.unv{background:#FDF3E2;border-bottom:2px solid var(--amber);padding:0 2px}m
 @media print{
   body{background:#fff}aside.side,.noprint,.tabs{display:none!important}
   .app{display:block}.wrap{padding:0}.card{box-shadow:none;border:1px solid #e6e6ee}
-  .pane{display:block!important;break-before:page}.pane:first-of-type{break-before:auto}
+  .pane{display:block!important;break-before:auto;margin-top:18px}
+  .ptitle,.pq,.pane h3,.kpihead{break-after:avoid}.insc,.msg,.ragc,.spot,table tr{break-inside:avoid}
+  .rag{grid-template-columns:repeat(3,1fr)}.ins{grid-template-columns:repeat(3,1fr)}.charts{gap:12px}.ch{padding:12px 14px}
+  canvas{display:none!important}.cimg{display:block!important;width:100%;height:100%;object-fit:contain}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 body.printall .pane{display:block!important}
 ul.insl{margin:4px 0 0;padding-left:18px}ul.insl li{margin:2px 0}
 .kvs{margin-top:8px}.kv{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;padding:3px 0;border-bottom:1px dashed #E3E5F0;color:#555a74}.kv b{color:var(--ink);white-space:nowrap}
 .ksum{font-size:12.5px;font-weight:600;margin-top:8px}
-.printonly{display:none}
+.printonly{display:none}.cimg{display:none}
 @media print{.printonly{display:block}}
 .certx{position:relative}.certx:after{content:"CERTIFIED WITH EXCEPTIONS";position:absolute;top:20px;right:24px;font-weight:700;color:#9A620F;background:#FDF3E2;padding:5px 12px;border-radius:8px;font-size:11px;letter-spacing:.04em}
 .impact{font-size:12px;margin-top:3px;color:var(--navy)}.impact b{color:var(--accent)}
@@ -824,7 +827,7 @@ const DEFS={
     calc:['Big number = new defects in the month, split by severity','vs previous month = (this month − last month) ÷ last month','vs average = compared with the average new defects of all earlier months in the file','Mini chart = same as "New defects per month" in tab 1'],
     xl:'Filter the Defect sheet on Creation date in the month (and Defect type ≠ CR) → count rows',ctl:['D3','D4','D6','D10']}),
   ovMsgs:()=>({t:'Top 3 messages for management',src:'Fixed rules (not AI) on the same numbers as the tabs',cols:[],rows:['Reported month'],
-    calc:['The app checks a fixed list of rules (carry forward growing, SLA below target, Sev1/Sev2 beyond SLA, recurring patterns, plan attainment < 80%, CR peaks followed by change-related defects, data-quality exceptions)','Each rule that fires becomes a message: ACTION (red) or WATCH (amber)','The 3 most severe are shown, red first'],xl:'—',ctl:[]}),
+    calc:['The app checks a fixed list of rules (carry forward growing, SLA below target, Sev1/Sev2 beyond SLA, recurring patterns, plan attainment < 80%, data-quality exceptions)','Each rule that fires becomes a message: ACTION (red) or WATCH (amber)','The 3 most severe are shown, red first'],xl:'—',ctl:[]}),
   cNew:()=>({t:'New defects per month',src:`Defect sheet · ${colN('defect','created')}, ${colN('defect','sev')}`,cols:[['defect','created'],['defect','sev']],rows:[...base(),N.month()],
     calc:['Bar = number of new defects created in each month, stacked by severity','Dashed line = average new defects of the months before the reported month'],
     xl:`${N.recon('Issues by period')} → column "New"`,ctl:['D4','D6','D10']}),
@@ -860,7 +863,6 @@ const DEFS={
     xl:`Filter Defect type = ${CRC()} → same filters as above`,ctl:['C1','D3','D4','D7']}),
   crList:()=>({t:'Summary of change request enhancement',src:`Defect sheet filtered on ${colN('defect','type')} = ${CRC()}`,cols:[['defect','id'],['defect','created'],['defect','company'],['defect','sev'],['defect','status'],['defect','ageing'],['defect','desc']],rows:['CRs created in the month',N.ent()].filter(Boolean),calc:['One row per CR, oldest first','At month end = Closed / Rejected if the close date is on or before month end, otherwise Open'],xl:`Filter Defect type = ${CRC()} and Creation date in the month — same rows as the current "Summary of change request enhancement" tab`,ctl:['C1']}),
   cCrTrend:()=>({t:'CR volume by month',src:`Defect sheet filtered on ${colN('defect','type')} = ${CRC()}`,cols:[['defect','type'],['defect','created'],['defect','status'],['defect','ageing']],rows:['CRs, every month in the file'],calc:['Raised = created in the month · Closed = closed with close date in the month'],xl:`Filter Defect type = ${CRC()} → count by month`,ctl:['C1']}),
-  cCrDef:()=>({t:'CRs vs change-related defects',src:`Defect sheet · ${colN('defect','type')}, ${colN('defect','rc')}`,cols:[['defect','type'],['defect','created'],['defect','rc']],rows:['Bars: CRs raised per month','Line: new defects (not CRs) per month whose Root cause contains "change", "release" or "deploy"'],calc:['Shows whether months with many CRs are followed by more change-related defects (correlation, not proof)'],xl:'Filter Root cause contains change / release / deploy → count by Creation month',ctl:[]}),
   crCo:()=>({t:'CRs by company',src:`Defect sheet filtered on ${colN('defect','type')} = ${CRC()}`,cols:[['defect','company'],['defect','status']],rows:['CRs created in the month'],calc:['Count per company, split by status at month end'],xl:'CRs of the month → pivot Company × status',ctl:[]}),
   crOpen:()=>({t:'Open CRs (oldest first)',src:`Defect sheet filtered on ${colN('defect','type')} = ${CRC()}`,cols:[['defect','id'],['defect','created'],['defect','company']],rows:['CRs created by month end and not closed / rejected by month end'],calc:['Age = calendar days from creation to month end · oldest first'],xl:'CRs with Close date blank or after month end',ctl:[]}),
   depKpi:()=>({t:'Deployment plan vs actual — KPIs',src:`CR Deployment Plan sheet · ${colN('deploy','planned')}, ${colN('deploy','status')}`,cols:[['deploy','id'],['deploy','planned'],['deploy','status']],rows:[`Planned = rows with ${colN('deploy','planned')} in the month`,'Only rows whose Tracking ID is a CR (DP2) · one row per Tracking ID, last row kept (DP5)',N.ent()].filter(Boolean),
@@ -888,7 +890,6 @@ const DEFS={
       'High = act / escalate this month · Medium = watch · Low = for information'],xl:'—',ctl:[]}),
   insCR:()=>({t:'Insights · Change requests — how High / Medium / Low is set',src:'Fixed rules on the numbers in this tab (not AI)',cols:[],rows:['CRs and deployment plan of the reported month'],
     calc:['<b>CR volume</b>: Medium if CRs raised changed by 20% or more vs last month · Low if less',
-      '<b>CR peak</b>: High if the month after the busiest CR month had more change-related defects than the peak month · Low otherwise',
       '<b>Old open CRs</b>: Medium if any CR is open for more than 30 days',
       '<b>Plan attainment</b>: High if below 60% · Medium if 60–79% · Low if 80% or more',
       'High = act / escalate this month · Medium = watch · Low = for information'],xl:'—',ctl:[]}),
@@ -913,7 +914,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-def]');if(
   if(e.target.id==='defModal'||e.target.closest('#defClose'))$('defModal').classList.add('hidden')},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('defModal').classList.add('hidden')});
 const NOTE_ORDER=[['Overview',['ovRag','ovSpot','ovMsgs']],['1 · Workload & backlog',['cNew','cWater','wlSummary','cFlow','cCfAge','wlPeriod','insWL']],['2 · SLA performance',['cSlaTrend','cSlaSev','slaTable','cSlaCo','slaEx','insSLA']],
-  ['3 · Defect analysis',['rqHeatSev','cParetoType','cCo','rqRec','cT4','cT42','cT5','cT6','rqT41','insRQ']],['4 · Change requests',['crKpi','crList','cCrTrend','cCrDef','crCo','crOpen','depKpi','cDep','depCo','depNd','insCR']],['Data quality',['dqCtl']]];
+  ['3 · Defect analysis',['rqHeatSev','cParetoType','cCo','rqRec','cT4','cT42','cT5','cT6','rqT41','insRQ']],['4 · Change requests',['crKpi','crList','cCrTrend','crCo','crOpen','depKpi','cDep','depCo','depNd','insCR']],['Data quality',['dqCtl']]];
 function calcNotesHTML(){return`<h2 style="page-break-before:always">Calculation notes</h2><p class="sub">How each chart and table in this report is calculated · settings as used for ${mLong(S.R.key)}${S.ent?' · '+esc(S.ent):''}</p>
   <div class="dsec"><b>General rules</b><ul><li>${N.month()}</li><li>${N.close()}</li><li>${N.status()}</li><li>${N.wl()}</li><li>${N.end()}</li><li>${N.excl()}</li><li>${N.sla()}</li></ul></div>
   ${NOTE_ORDER.map(([g,ks])=>`<h3>${g}</h3>${ks.filter(k=>k!=='dqCtl'||true).map(k=>`<div class="cnote">${defHTML(k,'h4')}</div>`).join('')}`).join('')}`}
@@ -955,7 +956,7 @@ function keyMessages(){
   if(nw.length||wr.length)M.push(['R',`${nw.length} new and ${wr.length} worsening recurring defect patterns`,[...wr,...nw].slice(0,3).map(o=>`${typeName(o.type)}, ${o.company}: ${o.prev??0} last month → ${o.n} this month`).join('\n')+'\nCandidates for problem management']);
   else if(d.recurring[0]){const o=d.recurring[0];M.push(['A',`Top recurring issue: ${o.company} · ${typeName(o.type)} (${o.n}x)`,`${$('hideDesc').checked?'':o.desc}${o.rc?` · root cause: ${o.rc}`:''}`])}
   const crK=S.crSplit?'crMajor':'crRaised',crW=S.crSplit?'major CRs':'CRs';const tr=R.trend.map(t=>({...t,crMajor:t[crK]})),ch=tr.slice(-2);if(c&&tr.length>=3){const mx=tr.slice(0,-1).reduce((a,b)=>(b.crMajor||0)>(a.crMajor||0)?b:a,tr[0]);const after=tr.find(t=>t.key===mShift(mx.key,1));
-    if(after&&mx.crMajor>=2*(tr.reduce((a,b)=>a+(b.crMajor||0),0)/tr.length)*0.9&&after.changeRelated>0)M.push(['A',`Change-related defects followed the ${mLabel(mx.key)} CR peak`,`${mx.crMajor} ${crW} in ${mLabel(mx.key)} → ${after.changeRelated} change-related defects in ${mLabel(after.key)} · review release testing / regression`])}
+    }
   if(l&&FEATURES.access)M.push([l.inactLogged?'R':l.dormantPct>=15?'R':l.dormantPct>=5?'A':'G',`${l.dormant} active users have not logged in during the last ${l.dd} days (${l.dormantPct}%)`,`${l.byEntity.slice().sort((a,b)=>b.dormantPct-a.dormantPct)[0]?.entity||''} has the highest share of users not logged in${l.inactLogged?` · ⚠ ${l.inactLogged} inactive account(s) logged in this month`:''} → user access review`]);
   const dp=R.dep;if(dp&&dp.pct!=null&&dp.pct<80)M.push([dp.pct<60?'R':'A',`Only ${dp.pct}% of CRs planned for ${mLabel(R.key)} were deployed`,`${dp.deployed} of ${dp.planned} deployed\n${dp.notDeployed} still to deploy`]);
   const dq=S.checks.filter(x=>x.st==='warn'||x.st==='fail');if(dq.length)M.push(['A',`${dq.length} data-quality exceptions`,dq.slice(0,3).map(x=>x.title.split('·')[1].trim()).join('\n')]);
@@ -972,13 +973,13 @@ function spotlight(){const x=newStats(),d=S.R.d;
    <div class="ch" style="flex:1;min-width:260px;border:0;padding:0;background:none"><div class="box" style="height:130px"><canvas id="cSpot"></canvas></div></div></div>`}
 function renderOV(){
   const R=S.R,TAB={Workload:'wl',SLA:'sla',Defects:'rq',Access:'ua'};
-  const tiles=rag().map(([t,g,lines,sum])=>`<div class="ragc" style="--g:${RAGC[g][1]};cursor:pointer" data-go="${TAB[t]}"><span class="lamp" style="background:${RAGC[g][0]}"></span><div style="flex:1"><div class="t">${t} · <span style="color:${RAGC[g][0]}">${RAGC[g][2]}</span></div><div class="kvs">${lines.map(([k,v])=>`<div class="kv"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div><div class="ksum" style="color:${RAGC[g][0]}">${esc(sum)}</div><div class="d" style="color:var(--accent);margin-top:6px">View details →</div></div></div>`).join('');
+  const tiles=rag().map(([t,g,lines,sum])=>`<div class="ragc" style="--g:${RAGC[g][1]};cursor:pointer" data-go="${TAB[t]}"><span class="lamp" style="background:${RAGC[g][0]}"></span><div style="flex:1"><div class="t">${t} · <span style="color:${RAGC[g][0]}">${RAGC[g][2]}</span></div><div class="kvs">${lines.map(([k,v])=>`<div class="kv"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div><div class="ksum" style="color:${RAGC[g][0]}">${esc(sum)}</div><div class="d noprint" style="color:var(--accent);margin-top:6px">View details →</div></div></div>`).join('');
   const tabOf=t=>/SLA/.test(t)?'sla':/recurring|root cause/i.test(t)?'rq':/CR|Change-related/.test(t)?'cr':/logged in/.test(t)?'ua':/data-quality/.test(t)?'dq':'wl';
   const rank={R:0,A:1,G:2},top=R.msgs.map((m,i)=>[...m,i]).filter(m=>m[0]!=='G').sort((a,b)=>rank[a[0]]-rank[b[0]]||a[3]-b[3]).slice(0,3);
   const msgs=top.map(([g,t,dd])=>`<div class="msg" style="cursor:pointer" data-go="${tabOf(t)}"><span class="tag" style="--c:${RAGC[g][0]}">${g==='R'?'ACTION':'WATCH'}</span><div><div class="t">${esc(t)}</div><div class="d">${lines(dd)}</div></div></div>`).join('')||'<p class="sub">No issues that need attention this month ✓</p>';
   pane('ov','Executive summary',`Is the AMS service in ${mLong(R.key)} under control, where are the risks, and what decisions are needed?`,
    `<div class="kpihead">Status colours follow fixed rules ${ib('ovRag')}</div><div class="rag">${tiles}</div>${spotlight()}
-    <div class="ch" style="margin-top:14px"><h4><span>Top 3 messages for management</span>${ib('ovMsgs')}</h4><div class="cap">click a message or a status card to open the details</div><div class="msgs">${msgs}</div></div>
+    <div class="ch" style="margin-top:14px"><h4><span>Top 3 messages for management</span>${ib('ovMsgs')}</h4><div class="cap noprint">click a message or a status card to open the details</div><div class="msgs">${msgs}</div></div>
     <div id="ovAI"></div>`);
   $('p-ov').querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>{showPane(el.dataset.go);$('tabs').scrollIntoView({behavior:'smooth'})});
 }
@@ -1062,7 +1063,6 @@ function renderCR(){
   if(cp)I.push([Math.abs(pct(c.raised-cp.raised,cp.raised)||0)>=20?'Medium':'Low',`${c.raised} CRs raised (${c.raised>=cp.raised?'+':''}${c.raised-cp.raised} vs ${mLabel(R.prev)})`,`Closed: ${c.completed}\nCarry forward: ${c.openEnd}`]);
   if(sp&&c.majorPct>=30)I.push(['Medium',`Major CRs = ${c.majorPct}% this month`,'large release → strengthen regression testing and monitor defects after go-live']);
   const k2=sp?'crMajor':'crRaised',tr=R.trend.filter(x=>x[k2]!=null),mx=tr.reduce((a,b)=>(b[k2]||0)>(a[k2]||0)?b:a,tr[0]||{});
-  if(mx&&mx.key){const nx=R.trend.find(x=>x.key===mShift(mx.key,1));if(nx)I.push([nx.changeRelated>mx.changeRelated?'High':'Low',`Peak ${sp?'major CRs':'CR volume'} in ${mLabel(mx.key)} (${mx[k2]})`,`Change-related defects: ${mx.changeRelated} in ${mLabel(mx.key)} → ${nx.changeRelated} in ${mLabel(nx.key)}`])}
   const old=c._open.filter(o=>daysBetween(o.date,E)>30).length;if(old)I.push(['Medium',`${old} open CRs older than 30 days`,'track timelines and dependencies with related defects']);
   const dp=R.dep,dpp=R.depP;let dsec='';
   if(!sheetsOf('deploy').length)dsec=`<h3>Deployment plan vs actual</h3><div class="note">Add the <b>CR Deployment Plan</b> sheet (Tracking ID, Planned Deployment Date, Deployment Status) to see plan vs actual</div>`;
@@ -1084,7 +1084,7 @@ function renderCR(){
   }
   pane('cr','4 · Change requests',Q,
    `${src}<div class="kpihead">How these numbers are calculated ${ib('crKpi')}</div><div class="kpis">${K}</div><div class="charts">${block(`Summary of change request enhancement · ${mLong(R.key)}`,'change requests created in the month',list,'c12')}
-    ${chart('cCrTrend','CR volume by month',sp?'stacked: major / minor':'raised vs closed per month','c6')}${chart('cCrDef',sp?'Major CRs vs change-related defects':'CRs vs change-related defects','do large releases lead to more defects?','c6')}
+    ${chart('cCrTrend','CR volume by month',sp?'stacked: major / minor':'raised vs closed per month','c12')}
     ${block(`CRs by company · ${mLong(R.key)}`,sp?'major vs minor per company':'CRs created in the month by status at month end',t,'c6')}${block(sp?'Open major CRs (oldest first)':'Open CRs (oldest first)','',ot,'c6')}</div>${dsec}<h3 style="display:flex;align-items:center;gap:8px">⚡ Insights ${ib('insCR')}</h3>${insCards(I)}`);
   const b=$('btnCrCopy');if(b)b.onclick=()=>copy('Tracking ID,Created,Company,Severity,Status,Ageing (days),At month end,Description\n'+S.crList.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n'),'CR list copied — paste it into Excel');
 }
@@ -1136,7 +1136,7 @@ function mk(id,cfg){const el=$(id);if(!el||typeof Chart==='undefined')return;if(
   // leave room for the value labels drawn at the end of each bar (otherwise the largest value is cut off)
   {const o=cfg.options=cfg.options||{};if(o.plugins&&o.plugins.vl&&o.plugins.vl.on){const pd=o.layout&&o.layout.padding;const base=typeof pd==='number'?{top:pd,right:pd,bottom:pd,left:pd}:(pd||{});
     o.layout=Object.assign({},o.layout,{padding:Object.assign({},base,o.indexAxis==='y'?{right:Math.max(base.right||0,34)}:{top:Math.max(base.top||0,20)})})}}
-  cfg.options=Object.assign({maintainAspectRatio:false,animation:document.body.classList.contains('printall')?false:{duration:400}},cfg.options||{});cfg.plugins=[valueLabels,...(cfg.plugins||[])];S.charts[id]=new Chart(el,cfg)}
+  cfg.options=Object.assign({maintainAspectRatio:false,animation:document.body.classList.contains('printall')?false:{duration:400}},document.body.classList.contains('printall')?{devicePixelRatio:2}:{},cfg.options||{});cfg.plugins=[valueLabels,...(cfg.plugins||[])];S.charts[id]=new Chart(el,cfg)}
 const G={color:'#F1F5F9'},NG={display:false};
 function pareto(id,labels,vals,color){const tot=vals.reduce((a,b)=>a+b,0)||1;let c=0;const cum=vals.map(v=>+(100*(c+=v)/tot).toFixed(1));
   mk(id,{type:'bar',data:{labels,datasets:[{data:vals,backgroundColor:vals.map((v,i)=>cum[i]<=80||i===0?color:color+'66'),borderRadius:5,yAxisID:'y'},{type:'line',data:cum,borderColor:'#0F172A',pointRadius:2,tension:.2,yAxisID:'y1'}]},
@@ -1169,7 +1169,7 @@ function drawPane(p){
       options:{plugins:{legend:{position:'bottom'}},scales:{x:{stacked:true,grid:NG},y:{stacked:true,beginAtZero:true,grid:G},y1:{position:'right',min:0,max:100,grid:NG,ticks:{callback:v=>v+'%'}}}}})}
   if(p==='cr'&&R.c){const t=T.filter(x=>x.crRaised!=null),sp=S.crSplit;
     mk('cCrTrend',{type:'bar',data:{labels:t.map(x=>mLabel(x.key)),datasets:sp?[{label:'Major',data:t.map(x=>x.crMajor),backgroundColor:'#7C5CFA',borderRadius:4},{label:'Minor',data:t.map(x=>x.crMinor),backgroundColor:'#CBC3FB',borderRadius:4}]:[{label:'Raised',data:t.map(x=>x.crRaised),backgroundColor:'#7C5CFA',borderRadius:4,stack:'a'},{label:'Closed',data:t.map(x=>x.crDone),backgroundColor:'#CBC3FB',borderRadius:4,stack:'b'}]},options:{plugins:{legend:{position:'bottom'}},scales:{x:{stacked:sp,grid:NG},y:{stacked:sp,beginAtZero:true,grid:G}}}});
-    mk('cCrDef',{type:'bar',data:{labels:t.map(x=>mLabel(x.key)),datasets:[{label:sp?'Major CRs':'CRs raised',data:t.map(x=>sp?x.crMajor:x.crRaised),backgroundColor:'#7C5CFA',borderRadius:4},{type:'line',label:'Change-related defects',data:t.map(x=>x.changeRelated),borderColor:'#E11D48',backgroundColor:'#E11D48',tension:.3}]},options:{plugins:{legend:{position:'bottom'}},scales:{x:{grid:NG},y:{beginAtZero:true,grid:G}}}})}
+    }
   if(p==='ua'&&R.l){const l=R.l,e=topN(l.byEntity.slice().sort((a,b)=>b.logins-a.logins).map(x=>({...x,name:x.entity})),10,'logins').map(x=>x._others?{...x,entity:x.name,users:x._others.reduce((a,o)=>a+o.users,0)}:x);
     const e2=topN(l.byEntity.slice().sort((a,b)=>b.dormant-a.dormant||b.active-a.active).map(x=>({...x,name:x.entity})),10,'dormant').map(x=>x._others?{...x,entity:x.name,active:x._others.reduce((a,o)=>a+o.active,0)}:x);
     mk('cUaEnt',{type:'bar',data:{labels:e.map(x=>x.entity),datasets:[{label:'Logins',data:e.map(x=>x.logins),backgroundColor:'#5B5BD6',borderRadius:5,yAxisID:'y'},{type:'line',label:'Unique users',data:e.map(x=>x.users),borderColor:'#9D8CF5',backgroundColor:'#9D8CF5',yAxisID:'y1'}]},options:{plugins:{legend:{position:'bottom'}},scales:{x:{grid:NG},y:{beginAtZero:true,grid:G},y1:{position:'right',beginAtZero:true,grid:NG}}}});
@@ -1192,7 +1192,7 @@ function buildPrompt(){
   const sum={reporting_period:R.key,severity_names:SEVNAME,entity_view:S.ent?al(S.ent):'All entities',
     workload:{opening_backlog:d.hasHistory?d.opening:null,new_defects:d.new,total_workload:d.workload,closed:d.closed,rejected:d.rejected,carry_forward:d.cf,net_flow:d.hasHistory?d.netFlow:null,carry_forward_over_30_days:d.cfOver30,carry_forward_aging_days:d.cfAging,rejected_pct:d.rejectedPct},
     previous_month:p?{period:R.prev,opening_backlog:p.opening,new_defects:p.new,closed:p.closed,carry_forward:p.cf,sla_within_pct:p.slaPct,sev1_sev2_new:p.sev12}:undefined,
-    monthly_trend:R.trend.map(t=>({month:t.key,new:t.new,closed:t.closed,carry_forward:t.cf,sla_within_pct:t.slaPct,major_cr:t.crMajor??undefined,change_related_defects:t.changeRelated})),
+    monthly_trend:R.trend.map(t=>({month:t.key,new:t.new,closed:t.closed,carry_forward:t.cf,sla_within_pct:t.slaPct,major_cr:t.crMajor??undefined})),
     sla:{basis:$('slaSource').value,within_pct:d.slaPct,beyond:d.slaBeyond,evaluated:d.slaN,target_pct:slaGoal()??undefined,comparison:slaGoal()!=null?'target set by the report owner (do not call it contractual)':(slaAvgPrev()!=null?`no target · average of previous months ${slaAvgPrev()}%`:'no target'),by_severity:d.slaBySev.filter(s=>s.total).map(s=>({severity:s.sev,target_business_days:s.target,total:s.total,beyond:s.beyond,within_pct:s.pct})),
       sev1_sev2_beyond:d._new.filter(r=>r.breach&&(r.sev==='Sev1'||r.sev==='Sev2')).length,breaches_by_company:d.slaByCompany.map(x=>({company:al(x.name),beyond:x.beyond}))},
     new_by_severity:d.newBySev,
@@ -1318,8 +1318,14 @@ function setSign(){
 function renderEvidence(){const f=S.checks.filter(c=>c.st==='fail').length,w=S.checks.filter(c=>c.st==='warn').length;
   $('evidence').innerHTML=`<b>Reporting period:</b> ${mLong(S.R.key)} · <b>Source files:</b> ${S.files.map(f=>esc(f.name)).join(', ')} · <b>Defects:</b> ${fmt(S.D.length)} unique (${fmt(S.allD.length)} rows) · <b>CR:</b> ${fmt(S.C.length)} ${FEATURES.access?`· <b>Login rows:</b> ${fmt(S.L.length)} `:''}· <b>Archer tie-out:</b> ${$('archerCount').value||'not provided'} · <b>Control points:</b> ${S.checks.length-f-w} pass / ${w} warn / ${f} fail${S.aiCheck?` · <b>AI figures:</b> ${S.aiCheck.ok} verified / ${S.aiCheck.bad} unverified`:''} · <b>Generated:</b> ${new Date().toLocaleString('en-GB')}`}
 $('revDate').valueAsDate=new Date();
-function doPrint(){setSign();$('calcNotes').innerHTML=$('incNotes').checked?calcNotesHTML():'';document.body.classList.add('printall');['ov','wl','sla','rq','cr','ua','dq'].forEach(drawPane);
-  setTimeout(()=>{try{window.print()}catch(e){toast('Printing is blocked in this window')}document.body.classList.remove('printall');showPane(S.pane)},500)}
+// Print: draw every chart without animation, then freeze each chart as a picture so nothing moves or resizes while the PDF is made
+function doPrint(){setSign();$('calcNotes').innerHTML=$('incNotes').checked?calcNotesHTML():'';document.body.classList.add('printall');
+  const closed=[...document.querySelectorAll('#secDash details.grp')].filter(d=>!d.open);closed.forEach(d=>d.open=true);
+  ['ov','wl','sla','rq','cr','ua','dq'].forEach(drawPane);drawRQDetail();
+  setTimeout(()=>{document.querySelectorAll('.cimg').forEach(x=>x.remove());
+    document.querySelectorAll('#secDash canvas').forEach(c=>{if(!c.width||!c.height)return;try{const im=new Image();im.className='cimg';im.alt='';im.src=c.toDataURL('image/png');c.after(im)}catch(e){}});
+    setTimeout(()=>{try{window.print()}catch(e){toast('Printing is blocked in this window')}
+      document.querySelectorAll('.cimg').forEach(x=>x.remove());closed.forEach(d=>d.open=false);document.body.classList.remove('printall');showPane(S.pane)},150)},450)}
 $('btnPrint').onclick=()=>{if(!signState().ok){toast('Fill in Prepared by and Reviewed by (two different people)');return}setStep(5);doPrint()};
 </script>
 </body>
