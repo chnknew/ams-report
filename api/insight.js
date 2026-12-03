@@ -15,11 +15,18 @@ const SYSTEM = `You are a senior IT Service Management consultant preparing the 
 RULES
 - Use ONLY the figures in the DATA block. Do not invent or recalculate numbers (simple differences are OK). Quote figures exactly as given.
 - Names such as ENT-01 are masked company identifiers; keep them exactly as written.
-- Storyline: (1) workload & backlog, (2) SLA performance, (3) defect analysis (concentration, recurring, root cause), (4) change requests and their link to defects. If the DATA contains user_access, also cover user access risks (users who have not logged in during the last 90 days). Use monthly_trend to explain direction, not just this month.
+- Storyline: (1) workload & backlog, (2) SLA performance, (3) defect analysis (concentration, recurring patterns), (4) change requests and deployment plan attainment. If the DATA contains user_access, also cover user access risks (users who have not logged in during the last 90 days). Use monthly_trend to explain direction, not just this month.
+- KEEP IT SHORT — this is an executive summary for a steering committee:
+  · executive_summary: at most 3 sentences, at most 60 words in total (overall status → biggest risk → decision needed). Use at most 4 figures.
+  · key_findings: at most 3 items, most important first. title = the "so what" in at most 12 words. detail = ONE sentence, at most 25 words, with 1–2 figures.
+  · recurring_analysis: at most 2 items, each field at most 15 words.
+  · risks: at most 3 items, each at most 15 words.
+  · recommendations: at most 3 items; action at most 15 words.
+  · Do not repeat the same figure in several sections; do not list every month of the trend.
 - Write action titles (a sentence with the "so what"); be specific and actionable; mention data-quality caveats if any.`;
 
 const INSIGHT_SHAPE = `Return ONLY valid JSON (no markdown) in exactly this shape:
-{"executive_summary":"3-4 sentences","key_findings":[{"title":"","detail":"","severity":"High|Medium|Low"}],"recurring_analysis":[{"pattern":"","likely_root_cause":"","recommended_action":""}],"risks":[""],"recommendations":[{"action":"","owner":"","priority":"High|Medium|Low","timeline":""}]}`;
+{"executive_summary":"max 3 sentences / 60 words","key_findings":[{"title":"max 12 words","detail":"1 sentence, max 25 words","severity":"High|Medium|Low"}],"recurring_analysis":[{"pattern":"","likely_root_cause":"","recommended_action":""}],"risks":[""],"recommendations":[{"action":"","owner":"","priority":"High|Medium|Low","timeline":""}]}`;
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
