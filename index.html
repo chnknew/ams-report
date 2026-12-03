@@ -511,7 +511,7 @@ function normAll(){
     const o={_raw:r,_file:sh.file,_sheet:sh.name,_row:i+2,_ts:sh.ts,id:String(r[M.id]??'').trim(),created:toDate(r[M.created]),sevRaw:r[M.sev],sev:sevOf(r[M.sev]),status:String(r[M.status]??'').trim(),
       company:M.company?String(r[M.company]).trim()||'(blank)':'(n/a)',type:M.type?typeCode(r[M.type]):'',desc:M.desc?String(r[M.desc]).trim():'',by:M.raisedBy?String(r[M.raisedBy]??'').trim():'',rc:M.rc?String(r[M.rc]).trim():'',
       cfRaw:M.cf?r[M.cf]:'',slaRaw:M.sla?r[M.sla]:'',monthRaw:M.month?r[M.month]:'',yearRaw:M.year?r[M.year]:''};
-    const ag=r[M.ageing];o.ageing=ag===''||ag==null||isNaN(+ag)?null:+ag;
+    const ag=r[M.ageing];o.ageingRaw=ag;o.ageing=parseAgeing(ag);
     o.state=stateOf(o.status);
     o.resolved=M.resolved?toDate(r[M.resolved]):null;
     if(o.created){
@@ -590,7 +590,9 @@ function validate(){
   const badS=A.filter(r=>r.created&&!r.sev);badS.forEach(r=>X.push(['Defect',r._row,r.id,'Severity not allowed: "'+r.sevRaw+'"']));
   const sK=badS.filter(inK).length;const sAff=badS.filter(aff).length;add('Defect',badS.length?lvl(sAff):'pass','D6: Severity in allowed list',badS.length?`${badS.length} rows not in ${LEVELS.map(sevName).join(' / ')} e.g. "${esc(badS[0].sevRaw)||'(blank)'}"`:'all values in the allowed list',badS.length?(sAff?`<b>${sAff}</b> defect(s) in the ${ML} workload (${sK} new) excluded from the severity breakdown and SLA → SLA % may look better than it is`:`No impact on ${ML}`):'');
   const badA=A.filter(r=>r.created&&(r.ageing==null||r.ageing<0));badA.forEach(r=>X.push(['Defect',r._row,r.id,'Defect Ageing missing/negative']));
-  const aK=badA.filter(r=>r.created<=mE).length;add('Defect',badA.length?lvl(aK):'pass','D7: Defect Ageing valid (≥ 0)',badA.length?`${badA.length} rows with blank or negative ageing`:'valid on every row',badA.length?(aK?`<b>${aK}</b> row(s) created by the end of ${ML} → close date, carry forward and SLA cannot be calculated`:`No impact on ${ML} (all created after the month)`):'');
+  const aK=badA.filter(r=>r.created<=mE).length;const aBlank=badA.filter(r=>r.ageingRaw==null||String(r.ageingRaw).trim()==='').length,aNeg=badA.filter(r=>r.ageing!=null&&r.ageing<0).length,aBad=badA.length-aBlank-aNeg,aOpen=badA.filter(r=>r.state==='open').length,
+    aEx=[...new Set(badA.filter(r=>r.ageingRaw!=null&&String(r.ageingRaw).trim()!=='').map(r=>String(r.ageingRaw).trim()))].slice(0,4);
+  add('Defect',badA.length?lvl(aK):'pass','D7: Defect Ageing valid (≥ 0)',badA.length?`${badA.length} rows in column "${esc(M.ageing)}": ${aBlank} blank, ${aBad} not a number, ${aNeg} negative (${aOpen} of them still open)${aEx.length?`. Values not read: ${aEx.map(x=>'"'+esc(x)+'"').join(', ')}`:''}`:`valid on every row (column "${esc(M.ageing)}")`,badA.length?(aK?`<b>${aK}</b> row(s) created by the end of ${ML} → close date, carry forward and SLA cannot be calculated`:`No impact on ${ML} (all created after the month)`):'');
   if(M.cf){const mm=S.D.filter(r=>r.cfRep!=null&&r.cfCalc!=null&&r.cfRep!==r.cfCalc);mm.forEach(r=>X.push(['Defect',r._row,r.id,`Carry Forward flag = "${r.cfRaw}" but recalculated = ${r.cfCalc?'Carry Forward':'Close'} (created ${ymd(r.created)}, ageing ${r.ageing}, ${r.status})`]));
     const rp=nwK.filter(r=>r.cfRep===true).length,cc=nwK.filter(r=>r.cfCalc).length;
     add('Defect',mm.length?'warn':'pass','D8: Carry Forward flag recalculation',mm.length?`${mm.length} rows where the reported flag ≠ recalculated from Creation date + Ageing: ${mm.slice(0,4).map(r=>r.id).join(', ')}`:'reported flag matches the recalculation on every row',mm.length?(rp!==cc?`Carry forward of defects created in ${ML}: reported <b>${rp}</b> vs recalculated <b>${cc}</b> (report uses the recalculated value)`:`No impact on ${ML}`):'')}
@@ -1128,6 +1130,11 @@ const valueLabels={id:'vl',afterDatasetsDraw(ch,args,o){if(!o||!o.on)return;cons
 function drawCFCo(){const R=S.R;if(!R)return;const cf=R.d._W.filter(r=>r._end==='Carry Forward'),cfc=sortDesc(countBy(cf,r=>r.company)).map(x=>x[0]);
   mk('cT42',{type:'bar',data:{labels:cfc,datasets:LEVELS.filter(l=>cf.some(r=>r.sev===l)).map(l=>({label:sevName(l),data:cfc.map(c=>cf.filter(r=>r.company===c&&r.sev===l).length),backgroundColor:SCOL[l],borderRadius:3}))},
     options:{indexAxis:'y',plugins:{legend:{position:'bottom'},vl:{on:true,total:true}},scales:{x:{stacked:true,grid:G,beginAtZero:true,ticks:{precision:0}},y:{stacked:true,grid:NG}}}})}
+// Defect Ageing may come as a number (12), text ("12", "12 days", "1,234") or days + hours ("3 days 4 hours", "3d 4h")
+function parseAgeing(v){if(v==null)return null;if(typeof v==='number')return isFinite(v)?v:null;
+  const t=String(v).trim().replace(/,/g,'');if(!t)return null;if(!isNaN(+t))return +t;
+  const d=t.match(/(-?\d+(?:\.\d+)?)\s*(?:d\b|day|days|วัน)/i),h=t.match(/(\d+(?:\.\d+)?)\s*(?:h\b|hr|hrs|hour|hours|ชั่วโมง|ชม)/i);
+  if(d||h)return (d?+d[1]:0)+(h?+h[1]/24:0);const n=t.match(/-?\d+(?:\.\d+)?/);return n?+n[0]:null}
 function mk(id,cfg){const el=$(id);if(!el||typeof Chart==='undefined')return;if(S.charts[id])S.charts[id].destroy();
   // leave room for the value labels drawn at the end of each bar (otherwise the largest value is cut off)
   {const o=cfg.options=cfg.options||{};if(o.plugins&&o.plugins.vl&&o.plugins.vl.on){const pd=o.layout&&o.layout.padding;const base=typeof pd==='number'?{top:pd,right:pd,bottom:pd,left:pd}:(pd||{});
