@@ -125,6 +125,9 @@ mark.unv{background:#FDF3E2;border-bottom:2px solid var(--amber);padding:0 2px}m
   .ptitle,.pq,.pane h3,.kpihead{break-after:avoid}.insc,.msg,.ragc,.spot,table tr{break-inside:avoid}
   .rag{grid-template-columns:repeat(3,1fr)}.ins{grid-template-columns:repeat(3,1fr)}.charts{gap:12px}.ch{padding:12px 14px}
   [style*="max-height"]{max-height:none!important;overflow:visible!important}
+  [style*="overflow"]{overflow:visible!important}
+  .ch:has(table){grid-column:1/-1!important;break-inside:auto}table{font-size:11px}
+  .kpis,.kpi{break-inside:avoid}.kpihead{display:none!important}
   canvas{display:none!important}.cimg{display:block!important;width:100%;height:100%;object-fit:contain}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
@@ -290,7 +293,6 @@ ul.insl{margin:4px 0 0;padding-left:18px}ul.insl li{margin:2px 0}
   </div>
   <div class="row noprint" style="margin-top:14px">
     <button class="btn accent" id="btnPrint" disabled>Export PDF</button>
-    <label class="f" style="flex-direction:row;align-items:center;gap:6px;margin-left:12px"><input type="checkbox" id="incNotes"> Include calculation notes <span class="sub" style="margin:0">(for the dashboard owner / reviewer — leave off for client copies)</span></label>
   </div>
   <div class="gatebar noprint" id="signBar" style="margin-top:12px"></div>
   <div class="row noprint">
@@ -832,7 +834,14 @@ const DEFS={
     calc:['Big number = new defects in the month, split by severity','vs previous month = (this month − last month) ÷ last month','vs average = compared with the average new defects of all earlier months in the file','Mini chart = same as "New defects per month" in tab 1'],
     xl:'Filter the Defect sheet on Creation date in the month (and Defect type ≠ CR) → count rows',ctl:['D3','D4','D6','D10']}),
   ovMsgs:()=>({t:'Top 3 messages for management',src:'Fixed rules (not AI) on the same numbers as the tabs',cols:[],rows:['Reported month'],
-    calc:['The app checks a fixed list of rules (carry forward growing, SLA below target, Sev1/Sev2 beyond SLA, recurring patterns, plan attainment < 80%, data-quality exceptions)','Each rule that fires becomes a message: ACTION (red) or WATCH (amber)','The 3 most severe are shown, red first'],xl:'—',ctl:[]}),
+    calc:['Six candidate messages are checked, each with its own colour rule:',
+      '<b>1. New defects</b>: red if more than 15% above the average of earlier months or the highest month in the file; amber if above the average; green otherwise',
+      '<b>2. Carry forward</b>: red if it grew vs the opening backlog; green if it fell or stayed the same (needs an earlier month)',
+      '<b>3. Resolution SLA</b>: red if below the SLA attainment target; green if at or above it; amber if there is no target and no earlier month to compare',
+      '<b>4. Recurring patterns</b>: red if any pattern is New or Worsening vs last month; otherwise amber for the top recurring issue (only if there is one)',
+      '<b>5. Deployment plan</b>: red if plan attainment is below 60%; amber if 60–79%; not shown at 80% or more',
+      '<b>6. Data quality</b>: amber if any control point is WARN or FAIL',
+      'Green messages are dropped. The rest are sorted red first, then amber; messages of the same colour keep the order 1 → 6. The first 3 are shown.'],xl:'—',ctl:[]}),
   cNew:()=>({t:'New defects per month',src:`Defect sheet: ${colN('defect','created')}, ${colN('defect','sev')}`,cols:[['defect','created'],['defect','sev']],rows:[...base(),N.month()],
     calc:['Bar = number of new defects created in each month, stacked by severity','Dashed line = average new defects of the months before the reported month'],
     xl:`${N.recon('Issues by period')} → column "New"`,ctl:['D4','D6','D10']}),
@@ -1072,15 +1081,15 @@ function renderCR(){
     const ndT=dp._nd.length?`<div style="overflow:auto;max-height:360px"><table><tr><th>Tracking ID</th><th>Company</th><th>Planned date</th><th>Days past plan (at month end)</th><th>Deployment status</th><th>Description</th></tr>${dp._nd.map(o=>`<tr><td class="mono">${esc(o.id)}</td><td>${esc(o.company)}</td><td>${ymd(o.planned)}</td><td>${Math.max(0,daysBetween(o.planned,E2))}</td><td>${esc(o.statusRaw)}</td><td>${esc($('hideDesc').checked?'(hidden)':o.title)}</td></tr>`).join('')}</table></div>`:'<p class="sub">All planned change requests were deployed ✓</p>';
     const coT=`<div style="overflow:auto;max-height:360px"><table><tr><th>Company</th><th>Planned</th><th>Deployed</th><th>Attainment</th></tr>${dp.byCompany.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${x.planned}</td><td>${x.deployed}</td><td><span class="pill" style="${x.pct>=80?'background:#E7F6EE;color:#1E7A4E':x.pct>=60?'background:#FDF3E2;color:#9A620F':'background:#FDECEC;color:#B4262B'}">${x.pct??'–'}%</span></td></tr>`).join('')}</table></div>`;
     dsec=`<h3>Deployment plan vs actual (${mLong(R.key)})</h3><p class="sub" style="margin-top:-6px">Was the work we planned to deploy this month actually deployed? Plan = Planned Deployment Date in the month (from the CR Deployment Plan sheet)</p>
-      <div class="kpihead">How these numbers are calculated ${ib('depKpi')}</div><div class="kpis">${DK}</div><div class="charts">${chart('cDep','Plan vs actual by month','Bars = planned, split into deployed / not deployed. Line = plan attainment %.','c8')}${block('Attainment by company','',coT,'c4')}
+      <div class="kpihead">How these numbers are calculated ${ib('depKpi')}</div><div class="kpis">${DK}</div><div class="charts">${chart('cDep','Plan vs actual by month','Bars = planned, split into deployed / not deployed. Line = plan attainment %.','c12')}${block('Attainment by company','',coT,'c12')}
       ${block(`Planned for ${mLabel(R.key)} but not yet deployed`,'Follow up with the owners. Oldest planned date first.',ndT,'c12')}</div>`;
     if(dp.pct!=null&&dp.pct<80)I.push([dp.pct<60?'High':'Medium',`Only ${dp.pct}% of planned deployments done`,`${dp.deployed} of ${dp.planned} change requests planned for ${mLabel(R.key)} were deployed\n${dp.notDeployed} still to deploy${dpp&&dpp.pct!=null?`\nPrevious month: ${dpp.pct}%`:''}`]);
     else if(dp.pct!=null)I.push(['Low',`${dp.pct}% of planned deployments done`,`${dp.deployed} of ${dp.planned} change requests planned for ${mLabel(R.key)} were deployed`]);
   }
   pane('cr','4. Change requests',Q,
    `${src}<div class="kpihead">How these numbers are calculated ${ib('crKpi')}</div><div class="kpis">${K}</div><div class="charts">${block(`Summary of change request enhancement (${mLong(R.key)})`,'change requests created in the month',list,'c12')}
-    ${chart('cCrTrend','CR volume by month',sp?'stacked: major / minor':'raised vs closed per month','c12')}
-    ${c._raised.length?chart('cCrCo',`CRs by company (${mLong(R.key)})`,'CRs created in the month, by status at month end. Sorted by total.','c6',Math.max(200,cos.length*24+70)):block(`CRs by company (${mLong(R.key)})`,'','<p class="sub">No CRs created in the month</p>','c6')}${block(sp?'Open major CRs (oldest first)':'Open CRs (oldest first)','',ot,'c6')}</div>${dsec}<h3 style="display:flex;align-items:center;gap:8px">⚡ Insights ${ib('insCR')}</h3>${insCards(I)}`);
+    ${chart('cCrTrend','CR volume by month',sp?'stacked: major / minor':'raised vs closed per month','c6')}
+    ${c._raised.length?chart('cCrCo',`CRs by company (${mLong(R.key)})`,'CRs created in the month, by status at month end. Sorted by total.','c6',Math.max(200,cos.length*24+70)):block(`CRs by company (${mLong(R.key)})`,'','<p class="sub">No CRs created in the month</p>','c6')}${block(sp?'Open major CRs (oldest first)':'Open CRs (oldest first)','',ot,'c12')}</div>${dsec}<h3 style="display:flex;align-items:center;gap:8px">⚡ Insights ${ib('insCR')}</h3>${insCards(I)}`);
   const b=$('btnCrCopy');if(b)b.onclick=()=>copy('Tracking ID,Created,Company,Severity,Status,Ageing (days),At month end,Description\n'+S.crList.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n'),'CR list copied — paste it into Excel');
 }
 function renderUA(){
@@ -1316,7 +1325,7 @@ function renderEvidence(){const f=S.checks.filter(c=>c.st==='fail').length,w=S.c
   $('evidence').innerHTML=`<b>Reporting period:</b> ${mLong(S.R.key)}<br><b>Source files:</b> ${S.files.map(f=>esc(f.name)).join(', ')}<br><b>Defects:</b> ${fmt(S.D.length)} unique (${fmt(S.allD.length)} rows)<br><b>CR:</b> ${fmt(S.C.length)} ${FEATURES.access?`<br><b>Login rows:</b> ${fmt(S.L.length)}`:''}<br><b>Archer tie-out:</b> ${$('archerCount').value||'not provided'}<br><b>Control points:</b> ${S.checks.length-f-w} pass / ${w} warn / ${f} fail${S.aiCheck?`<br><b>AI figures:</b> ${S.aiCheck.ok} verified / ${S.aiCheck.bad} unverified`:''}<br><b>Generated:</b> ${new Date().toLocaleString('en-GB')}`}
 $('revDate').valueAsDate=new Date();
 // Print: draw every chart without animation, then freeze each chart as a picture so nothing moves or resizes while the PDF is made
-function doPrint(){setSign();$('calcNotes').innerHTML=$('incNotes').checked?calcNotesHTML():'';document.body.classList.add('printall');
+function doPrint(){setSign();$('calcNotes').innerHTML='';document.body.classList.add('printall');
   const closed=[...document.querySelectorAll('#secDash details.grp')].filter(d=>!d.open);closed.forEach(d=>d.open=true);
   ['ov','wl','sla','rq','cr','ua','dq'].forEach(drawPane);
   setTimeout(()=>{document.querySelectorAll('.cimg').forEach(x=>x.remove());
