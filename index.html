@@ -858,11 +858,7 @@ const DEFS={
   rqRec:()=>{const m=$('recKey').value;return{t:'Recurring defects',src:`Defect sheet · ${colN('defect','company')}, ${colN('defect','type')}, ${colN('defect','desc')}`,cols:[['defect','company'],['defect','type'],['defect','desc'],['defect','sev'],['defect','rc']],rows:[...base(),N.newM()],
     calc:[`Group key = ${m==='ac'?'Company + Defect type':m==='ad'?'Company + Description pattern':'Company + Defect type + Description pattern'} (setting "Recurring grouped by")`,'Description pattern = description in lower case, numbers replaced by #, punctuation removed, first 6 words',`A group is "recurring" when it has ≥ ${+$('recThr').value||3} defects in the month (setting)`,'Prev = same group in the previous month · Trend: New (0 last month) · Worsening (more) · Improving (fewer) · Persistent (same)','Sev1/2 = defects in the group with Sev1 or Sev2 · Open = still carry forward at month end · Root cause = most common in the group','Sorted by the defect type with the most recurring defects, then by count'],
     xl:'New defects of the month → pivot Company + Defect type (+ Description) → keep groups with count ≥ threshold',ctl:[]}},
-  cT4:()=>({t:'Total issues by company and issue status',src:`Defect sheet · ${colN('defect','company')}, ${colN('defect','status')}`,cols:[['defect','company'],['defect','status'],['defect','ageing']],rows:[...base(),N.wl()],calc:['One bar per company, split into Closed / Rejected / Carry forward · number at the end = total workload of the company · sorted by total',N.end(),N.close()],xl:'Workload rows → pivot Company × status at month end',ctl:['D8']}),
-  cT5:()=>({t:'Total issues by severity and issue status',src:`Defect sheet · ${colN('defect','sev')}, ${colN('defect','status')}`,cols:[['defect','sev'],['defect','status'],['defect','ageing']],rows:[...base(),N.wl()],calc:['One bar per severity, split into Closed / Rejected / Carry forward · number on top = total',N.end()],xl:'Workload rows → pivot Severity × status at month end',ctl:['D6','D8']}),
-  rqT41:()=>({t:'Closed issues by company and defect type',src:`Defect sheet · ${colN('defect','company')}, ${colN('defect','type')}`,cols:[['defect','company'],['defect','type'],['defect','status']],rows:[...base(),N.wl(),'Only status at month end = Closed'],calc:['Columns = the 5 defect types with the most closed issues · Others = all other types · Total = all closed issues of the company',N.close()],xl:'Workload rows closed by month end → pivot Company × Defect type (full matrix)',ctl:[]}),
-  cT42:()=>({t:'Carry-forward issues by company and severity',src:`Defect sheet · ${colN('defect','company')}, ${colN('defect','sev')}`,cols:[['defect','company'],['defect','sev']],rows:[...base(),N.wl(),'Only status at month end = Carry forward'],calc:['One bar per company with carry-forward issues, split by severity · number at the end = total · sorted by total',N.end()],xl:'Workload rows still open at month end → pivot Company × Severity',ctl:['D8']}),
-  cT6:()=>({t:'Total issues by defect type and issue status',src:`Defect sheet · ${colN('defect','type')}, ${colN('defect','status')}`,cols:[['defect','type'],['defect','status']],rows:[...base(),N.wl()],calc:['One bar per defect type, split into Closed / Rejected / Carry forward · number at the end = total · sorted by total',N.end()],xl:'Workload rows → pivot Defect type × status at month end',ctl:['D8']}),
+  cT42:()=>({t:'Carry forward by company and severity',src:`Defect sheet · ${colN('defect','company')}, ${colN('defect','sev')}`,cols:[['defect','company'],['defect','sev']],rows:[...base(),N.wl(),'Only status at month end = Carry forward'],calc:['One bar per company with carry-forward issues, split by severity · number at the end = total · sorted by total',N.end()],xl:'Workload rows still open at month end → pivot Company × Severity',ctl:['D8']}),
   crKpi:()=>({t:'Change request KPIs',src:`Defect sheet filtered on ${colN('defect','type')} = ${CRC()}`,cols:[['defect','type'],['defect','created'],['defect','status'],['defect','ageing']],rows:[`CR = row with Defect type ${CRC()}`,N.ent()].filter(Boolean),
     calc:['<b>CRs raised</b> = CRs with Creation date in the month','<b>Closed</b> = status closed and close date in the month · <b>Rejected</b> = status rejected and close date in the month',N.close(),'<b>Open at month end</b> = created by month end and not closed / rejected by month end','<b>Avg lead time</b> = average calendar days from creation to close, for CRs closed in the month','Arrows compare with the previous month'],
     xl:`Filter Defect type = ${CRC()} → same filters as above`,ctl:['C1','D3','D4','D7']}),
@@ -903,7 +899,7 @@ const DEFS={
 DEFS.dqExc=DEFS.dqCtl;
 const DEF_BY_TITLE=[[/^Executive dashboard summary/,'wlSummary'],[/^Issues by period/,'wlPeriod'],[/^SLA analysis by severity/,'slaTable'],[/^Exception list/,'slaEx'],
   [/^Number of total issues by company and severity/,'rqHeatSev'],[/^Recurring defects/,'rqRec'],
-  [/^Number of closed issues by company and defect type/,'rqT41'],
+  
   [/^Summary of change request/,'crList'],[/^Open (major )?CRs/,'crOpen'],[/^Attainment by company/,'depCo'],[/^Planned for .* not yet deployed/,'depNd'],[/^Control points/,'dqCtl'],[/^Exception log/,'dqExc']];
 const defKey=t=>(DEF_BY_TITLE.find(([re])=>re.test(t))||[])[1];
 const ib=k=>k&&DEFS[k]?`<button class="ib noprint" data-def="${k}" title="How this is calculated" aria-label="How this is calculated">i</button>`:'';
@@ -918,8 +914,8 @@ function openDef(k){if(!DEFS[k])return;$('defBody').innerHTML=defHTML(k);$('defM
 document.addEventListener('click',e=>{const b=e.target.closest('[data-def]');if(b){e.stopPropagation();e.preventDefault();openDef(b.dataset.def);return}
   if(e.target.id==='defModal'||e.target.closest('#defClose'))$('defModal').classList.add('hidden')},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('defModal').classList.add('hidden')});
-const NOTE_ORDER=[['Overview',['ovRag','ovSpot','ovMsgs']],['1 · Workload & backlog',['cNew','cWater','wlSummary','cFlow','cCfAge','wlPeriod','insWL']],['2 · SLA performance',['cSlaTrend','cSlaSev','slaTable','cSlaCo','slaEx','insSLA']],
-  ['3 · Defect analysis',['rqHeatSev','cParetoType','cCo','rqRec','cT4','cT42','cT5','cT6','rqT41','insRQ']],['4 · Change requests',['crKpi','crList','cCrTrend','cCrCo','crOpen','depKpi','cDep','depCo','depNd','insCR']],['Data quality',['dqCtl']]];
+const NOTE_ORDER=[['Overview',['ovRag','ovSpot','ovMsgs']],['1 · Workload & backlog',['cNew','cWater','wlSummary','cFlow','cCfAge','wlPeriod','cT42','insWL']],['2 · SLA performance',['cSlaTrend','cSlaSev','slaTable','cSlaCo','slaEx','insSLA']],
+  ['3 · Defect analysis',['rqHeatSev','cParetoType','cCo','rqRec','insRQ']],['4 · Change requests',['crKpi','crList','cCrTrend','cCrCo','crOpen','depKpi','cDep','depCo','depNd','insCR']],['Data quality',['dqCtl']]];
 function calcNotesHTML(){return`<h2 style="page-break-before:always">Calculation notes</h2><p class="sub">How each chart and table in this report is calculated · settings as used for ${mLong(S.R.key)}${S.ent?' · '+esc(S.ent):''}</p>
   <div class="dsec"><b>General rules</b><ul><li>${N.month()}</li><li>${N.close()}</li><li>${N.status()}</li><li>${N.wl()}</li><li>${N.end()}</li><li>${N.excl()}</li><li>${N.sla()}</li></ul></div>
   ${NOTE_ORDER.map(([g,ks])=>`<h3>${g}</h3>${ks.filter(k=>k!=='dqCtl'||true).map(k=>`<div class="cnote">${defHTML(k,'h4')}</div>`).join('')}`).join('')}`}
@@ -1003,7 +999,7 @@ function renderWL(){
   if(d.rejectedPct>=8)I.push(['Medium',`Rejected rate ${d.rejectedPct}%`,'many items are not real defects → users may need training on raising defects']);
   pane('wl','1 · Workload & backlog','How much work came in, and is the team keeping up?',
    `<div class="charts">${chart('cNew','New defects per month','stacked by severity · current month highlighted · dashed = average of previous months','c12')}${chart('cWater',`Backlog waterfall · ${mLong(R.key)}`,'opening backlog + new − closed − rejected = carry forward','c6')}${block('Executive dashboard summary','',t2,'c6')}
-    ${chart('cFlow','Number of issues by period','New vs closed per month · line = carry-forward backlog','c8')}${chart('cCfAge','Carry-forward aging (days since creation)',`as of end of ${mLabel(R.key)}`,'c4')}
+    ${chart('cFlow','Number of issues by period','New vs closed per month · line = carry-forward backlog','c8')}${chart('cCfAge','Carry-forward aging (days since creation)',`as of end of ${mLabel(R.key)}`,'c4')}${(()=>{const n=new Set(R.d._W.filter(r=>r._end==='Carry Forward').map(r=>r.company)).size;return n?chart('cT42',`Carry forward by company and severity${$('crExclude').checked?' (excl. CRs)':''} · end of ${mLabel(R.key)}`,'who still has open defects at month end, and how severe · sorted by total','c12',Math.max(200,n*24+70)):''})()}
     ${block('Issues by period','all uploaded months · status at each month end derived from Creation date + Defect Ageing',t1)}</div><h3 style="display:flex;align-items:center;gap:8px">⚡ Insights ${ib('insWL')}</h3>${insCards(I)}`);
 }
 function renderSLA(){
@@ -1023,10 +1019,6 @@ function renderRQ(){
   const R=S.R,d=R.d,W=d._W,cos=[...new Set(W.map(r=>r.company))].sort(),types=[...new Set(W.map(r=>r.type||'(blank)'))].sort(),sts=['Closed','Rejected','Carry Forward'];
   const cnt=(f)=>(a,b)=>W.filter(r=>f(r,a,b)).length;
   const t7=heat(cos,LEVELS,cnt((r,a,b)=>r.company===a&&r.sev===b),{corner:'Company × Severity',colColor:l=>hexRGB(SCOL[l]),dark:l=>l==='Sev2',colName:sevName});
-  // closed issues by company × defect type: plain table, top 5 defect types + Others + Total (full matrix → Excel)
-  const cl=W.filter(r=>r._end==='Closed'),tk=r=>r.type||'(blank)',top5=sortDesc(countBy(cl,tk)).slice(0,5).map(x=>x[0]),cosC=sortDesc(countBy(cl,r=>r.company)).map(x=>x[0]);
-  const t41=cl.length?`<div style="overflow-x:auto"><table><tr><th>Company</th>${top5.map(t=>`<th style="text-align:right">${esc(typeName(t))}</th>`).join('')}<th style="text-align:right">Others</th><th style="text-align:right">Total</th></tr>${cosC.map(co=>{const rr=cl.filter(r=>r.company===co),v=top5.map(t=>rr.filter(r=>tk(r)===t).length);return`<tr><td>${esc(co)}</td>${v.map(n=>`<td style="text-align:right">${n||'<span style="color:#CBD5E1">–</span>'}</td>`).join('')}<td style="text-align:right">${rr.length-v.reduce((a,b)=>a+b,0)||'<span style="color:#CBD5E1">–</span>'}</td><td style="text-align:right"><b>${rr.length}</b></td></tr>`}).join('')}<tr style="font-weight:700"><td>Total</td>${top5.map(t=>`<td style="text-align:right">${cl.filter(r=>tk(r)===t).length}</td>`).join('')}<td style="text-align:right">${cl.filter(r=>!top5.includes(tk(r))).length}</td><td style="text-align:right">${cl.length}</td></tr></table></div>`:'<p class="sub">No closed issues</p>';
-  const hC=n=>Math.max(200,n*24+70);
   const mom=!!R.dp,TC={New:'#E11D48',Worsening:'#F59E0B',Persistent:'#5B5BD6',Improving:'#16A34A'};
   const rec=d.recurring.length?`<div style="overflow-x:auto"><table><tr><th>#</th><th>Defect type</th><th>Pattern</th><th>Company</th><th>Count</th>${mom?'<th>Prev</th><th>Trend</th>':''}<th>Sev1/2</th><th>Open</th><th>Root cause</th><th>Tracking IDs</th></tr>${(()=>{const tt={};d.recurring.forEach(o=>tt[o.type]=(tt[o.type]||0)+o.n);return d.recurring.slice().sort((a,b)=>tt[b.type]-tt[a.type]||String(a.type).localeCompare(String(b.type),undefined,{numeric:true})||b.n-a.n||String(a.desc).localeCompare(String(b.desc)))})().map((o,i)=>`<tr><td>${i+1}</td><td><b>${esc(typeName(o.type))}</b></td><td>${esc($('hideDesc').checked?'(hidden)':o.desc)}</td><td>${esc(o.company)}</td><td><span class="pill">${o.n}</span></td>${mom?`<td>${o.prev}</td><td><span class="pill" style="background:${TC[o.trend]}1f;color:${TC[o.trend]}">${o.trend}</span></td>`:''}<td>${o.sev12}</td><td>${o.open}</td><td>${esc(o.rc||'–')}</td><td class="mono" style="font-size:11px;color:#64748B">${esc(o.ids.slice(0,4).join(', '))}${o.ids.length>4?' …':''}</td></tr>`).join('')}</table></div>${mom&&d.recGone?.length?`<p class="sub" style="margin:8px 0 0">✅ Dropped below threshold: ${d.recGone.map(o=>`${esc(o.company)} · ${esc(typeName(o.type))} (${o.n}→${o.now})`).join(' · ')}</p>`:''}`:'<p class="sub">No recurring pattern above the threshold</p>';
   const I=[];const top3=d.byType.slice(0,3);if(top3.length)I.push(['Medium',`Top 3 defect types = ${fmt(top3.reduce((a,b)=>a+b.pct,0),0)}% of new defects`,top3.map(t=>`${typeName(t.code)}: ${t.n} (${t.pct}%)`).join('\n')]);
@@ -1037,10 +1029,7 @@ function renderRQ(){
     ${chart('cCo','New defects by company',`top 10 + others${R.dp?` · vs ${mLabel(R.prev)}`:''}`,'c6')}
     ${block('Recurring defects',`same defect type + description pattern + company ≥ ${d.thr} times in ${mLabel(R.key)} · sorted by defect type with the most recurring defects, then by count${mom?' · trend vs previous month':''}`,rec)}</div>
     <h3 style="display:flex;align-items:center;gap:8px">⚡ Insights ${ib('insRQ')}</h3>${insCards(I)}
-    <details class="grp" style="margin-top:14px"><summary>Detailed tables (same as the current Excel report) · total issues = opening backlog + new issues in ${mLong(R.key)}, status at month end</summary>
-    <div class="charts">${chart('cT4',`Number of total issues by company and issue status${$('crExclude').checked?' (excl. CRs)':''}`,'workload by status at month end · sorted by total','c6',hC(cos.length))}${chart('cT42',`Number of carry-forward issues by company and severity${$('crExclude').checked?' (excl. CRs)':''}`,'still open at month end · sorted by total','c6',hC(cos.length))}
-      ${chart('cT5',`Number of total issues by severity and issue status${$('crExclude').checked?' (excl. CRs)':''}`,'workload by status at month end','c6',300)}${chart('cT6',`Number of total issues by defect type and issue status${$('crExclude').checked?' (excl. CRs)':''}`,'workload by status at month end · sorted by total','c6',Math.max(300,hC(types.length)))}
-      ${block(`Number of closed issues by company and defect type${$('crExclude').checked?' (excl. CRs)':''}`,'top 5 defect types + others · full matrix: filter the Defect sheet in Excel',t41,'c12')}</div></details>`);
+`);
 }
 function renderCR(){
   const R=S.R,c=R.c,cp=R.cp,sp=S.crSplit,Q='How much enhancement work came in, and did it affect system stability?';
@@ -1127,17 +1116,9 @@ const valueLabels={id:'vl',afterDatasetsDraw(ch,args,o){if(!o||!o.on)return;cons
     const p=vs.getPixelForValue(t),q=cs.getPixelForValue(j);if(hz){c.textAlign='left';c.fillText(t,p+4,q+4)}else c.fillText(t,q,p-4)});c.restore();return}
   ch.data.datasets.forEach((ds,i)=>{if(ds.type==='line')return;const m=ch.getDatasetMeta(i);if(m.hidden)return;m.data.forEach((b,j)=>{const v=ds.data[j],t=Array.isArray(v)?(o.vals?o.vals[j]:v[1]-v[0]):v;if(t==null||t===0)return;
     if(ch.options.indexAxis==='y'){c.textAlign='left';c.fillText(t,b.x+4,b.y+4)}else c.fillText(t,b.x,Math.min(b.y,b.base)-4)})});c.restore()}};
-function drawRQDetail(){const R=S.R;if(!R)return;const d=R.d,W=d._W,STC={Closed:'#16A34A',Rejected:'#A1A1AA','Carry Forward':'#F59E0B'},sts=['Closed','Rejected','Carry Forward'];
-  const byTot=(keys,f)=>keys.map(k=>[k,W.filter(r=>f(r)===k).length]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
-  const stk=(id,labels,keys,f,hz,disp)=>mk(id,{type:'bar',data:{labels:labels.map(disp||(x=>x)),datasets:sts.map(st=>({label:st==='Carry Forward'?'Carry forward':st,data:labels.map(k=>W.filter(r=>f(r)===k&&r._end===st).length),backgroundColor:STC[st],borderRadius:3}))},
-    options:{indexAxis:hz?'y':'x',plugins:{legend:{position:'bottom'},vl:{on:true,total:true}},scales:{x:{stacked:true,grid:hz?G:NG,beginAtZero:true,ticks:{precision:0}},y:{stacked:true,grid:hz?NG:G,beginAtZero:true,ticks:{precision:0}}}}});
-  const cos=byTot([...new Set(W.map(r=>r.company))],r=>r.company);stk('cT4',cos,sts,r=>r.company,true);
-  stk('cT5',LEVELS.filter(l=>W.some(r=>r.sev===l)),sts,r=>r.sev,false,sevName);
-  const tk=r=>r.type||'(blank)',ty=byTot([...new Set(W.map(tk))],tk);stk('cT6',ty,sts,tk,true,typeName);
-  const cf=W.filter(r=>r._end==='Carry Forward'),cfc=sortDesc(countBy(cf,r=>r.company)).map(x=>x[0]);
+function drawCFCo(){const R=S.R;if(!R)return;const cf=R.d._W.filter(r=>r._end==='Carry Forward'),cfc=sortDesc(countBy(cf,r=>r.company)).map(x=>x[0]);
   mk('cT42',{type:'bar',data:{labels:cfc,datasets:LEVELS.filter(l=>cf.some(r=>r.sev===l)).map(l=>({label:sevName(l),data:cfc.map(c=>cf.filter(r=>r.company===c&&r.sev===l).length),backgroundColor:SCOL[l],borderRadius:3}))},
     options:{indexAxis:'y',plugins:{legend:{position:'bottom'},vl:{on:true,total:true}},scales:{x:{stacked:true,grid:G,beginAtZero:true,ticks:{precision:0}},y:{stacked:true,grid:NG}}}})}
-document.addEventListener('toggle',e=>{if(e.target.matches&&e.target.matches('#p-rq details.grp')&&e.target.open)drawRQDetail()},true);
 function mk(id,cfg){const el=$(id);if(!el||typeof Chart==='undefined')return;if(S.charts[id])S.charts[id].destroy();
   // leave room for the value labels drawn at the end of each bar (otherwise the largest value is cut off)
   {const o=cfg.options=cfg.options||{};if(o.plugins&&o.plugins.vl&&o.plugins.vl.on){const pd=o.layout&&o.layout.padding;const base=typeof pd==='number'?{top:pd,right:pd,bottom:pd,left:pd}:(pd||{});
@@ -1159,7 +1140,7 @@ function drawPane(p){
         m.data.forEach((b,i)=>{c.fillStyle=T[i].key===R.key?'#0F172A':'#94A3B8';c.fillText(T[i].new,b.x,b.y-5)});c.restore()}}]})};
   if(p==='ov'){flow('cOvTrend');newChart('cSpot',true)}
   if(p==='wl')newChart('cNew',false);
-  if(p==='wl'){flow('cFlow');
+  if(p==='wl'){drawCFCo();flow('cFlow');
     const o=d.opening,n=d.new,c=d.closed,r=d.rejected,vals=[o,n,c,r,d.cf];
     mk('cWater',{type:'bar',data:{labels:['Opening backlog','+ New','− Closed','− Rejected','Carry forward'],datasets:[{data:[[0,o],[o,o+n],[o+n-c,o+n],[o+n-c-r,o+n-c],[0,d.cf]],backgroundColor:['#94A3B8','#8B8BE8','#B9B9F2','#CBD5E1','#F59E0B'],borderRadius:5}]},options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:x=>vals[x.dataIndex]}},vl:{on:true,vals}},scales:{x:{grid:NG},y:{beginAtZero:true,grid:G}}}});
     mk('cCfAge',{type:'bar',data:{labels:Object.keys(d.cfAging),datasets:[{data:Object.values(d.cfAging),backgroundColor:['#9D8CF5','#F59E0B','#F97316','#E11D48'],borderRadius:5}]},options:{plugins:{legend:{display:false},vl:{on:true}},scales:{x:{grid:NG,title:{display:true,text:'Days since creation',font:{size:11},color:'#64748B'}},y:{beginAtZero:true,ticks:{precision:0},grid:G,title:{display:true,text:'No. of open defects',font:{size:11},color:'#64748B'}}}}})}
@@ -1169,7 +1150,7 @@ function drawPane(p){
   if(p==='cr'&&S.crCo){const CC={'Closed':'#16A34A','Rejected':'#A1A1AA','Open (carry forward)':'#F59E0B'};
     mk('cCrCo',{type:'bar',data:{labels:S.crCo.co,datasets:S.crCo.data.map(d=>({label:d.st,data:d.v,backgroundColor:CC[d.st]||'#7C5CFA',borderRadius:3}))},
       options:{indexAxis:'y',plugins:{legend:{position:'bottom'},vl:{on:true,total:true}},scales:{x:{stacked:true,grid:G,beginAtZero:true,ticks:{precision:0}},y:{stacked:true,grid:NG}}}})}
-  if(p==='rq'){drawRQDetail();const ty=d.byType.slice(0,12);pareto('cParetoType',ty.map(t=>typeName(t.code)),ty.map(t=>t.n),'#7C5CFA');
+  if(p==='rq'){const ty=d.byType.slice(0,12);pareto('cParetoType',ty.map(t=>typeName(t.code)),ty.map(t=>t.n),'#7C5CFA');
     const co=topN(d.byCompany,10,'n'),pv=c=>c._others?c._others.reduce((a,o)=>a+((R.dp.byCompany.find(x=>x.name===o.name)||{}).n||0),0):((R.dp.byCompany.find(x=>x.name===c.name)||{}).n||0);
     const ds=[{label:mLabel(R.key),data:co.map(c=>c.n),backgroundColor:co.map(c=>c._others?'#B9B9F2':'#5B5BD6'),borderRadius:5}];if(R.dp)ds.unshift({label:mLabel(R.prev),data:co.map(pv),backgroundColor:'#DCDCF0',borderRadius:5});
     mk('cCo',{type:'bar',data:{labels:co.map(c=>c.name),datasets:ds},options:{plugins:{legend:{display:!!R.dp,position:'bottom'},vl:{on:!R.dp}},scales:{x:{grid:NG},y:{beginAtZero:true,grid:G}}}})}
@@ -1337,7 +1318,7 @@ $('revDate').valueAsDate=new Date();
 // Print: draw every chart without animation, then freeze each chart as a picture so nothing moves or resizes while the PDF is made
 function doPrint(){setSign();$('calcNotes').innerHTML=$('incNotes').checked?calcNotesHTML():'';document.body.classList.add('printall');
   const closed=[...document.querySelectorAll('#secDash details.grp')].filter(d=>!d.open);closed.forEach(d=>d.open=true);
-  ['ov','wl','sla','rq','cr','ua','dq'].forEach(drawPane);drawRQDetail();
+  ['ov','wl','sla','rq','cr','ua','dq'].forEach(drawPane);
   setTimeout(()=>{document.querySelectorAll('.cimg').forEach(x=>x.remove());
     document.querySelectorAll('#secDash canvas').forEach(c=>{if(!c.width||!c.height)return;try{const im=new Image();im.className='cimg';im.alt='';im.src=c.toDataURL('image/png');c.after(im)}catch(e){}});
     setTimeout(()=>{try{window.print()}catch(e){toast('Printing is blocked in this window')}
